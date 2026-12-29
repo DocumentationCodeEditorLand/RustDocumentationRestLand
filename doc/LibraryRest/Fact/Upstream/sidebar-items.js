@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Constants","Contribution","EffectClaims","LifecyclePhase","PromptLocations","RouteShell","TauriConfig","VSCodeSchema"]};

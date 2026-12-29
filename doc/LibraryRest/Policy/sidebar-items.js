@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Decision","Grant","Ordinary","Permit","Review","Sensitive"]};

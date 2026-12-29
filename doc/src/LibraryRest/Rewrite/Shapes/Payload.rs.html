@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `Element\Rest\Configuration\Source\Rewrite\Shapes\Payload.rs`."><title>Payload.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../src-files.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">LibraryRest\Rewrite\Shapes/</div>Payload.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-2"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! # Rewrite::Shapes::Payload: the shell-reality payloads Rest prepends to the workbench
+<a href=#2 id=2 data-nosnippet>2</a>//!
+<a href=#3 id=3 data-nosnippet>3</a>//! ## Contract
+<a href=#4 id=4 data-nosnippet>4</a>//!
+<a href=#5 id=5 data-nosnippet>5</a>//! - `Entry`: one payload - its name, the module suffixes it targets, its
+<a href=#6 id=6 data-nosnippet>6</a>//!   build-time marker, the compiled program it prepends, and whether it is a
+<a href=#7 id=7 data-nosnippet>7</a>//!   UI/rendering payload (`UI`, skipped under `DisableUIFixes`).
+<a href=#8 id=8 data-nosnippet>8</a>//! - `TitlebarIcon` links the real theme-aware stylesheet
+<a href=#9 id=9 data-nosnippet>9</a>//!   `vs/workbench/browser/media/titlebar-application-icon.css` (emitted by
+<a href=#10 id=10 data-nosnippet>10</a>//!   `Rewrite::Pass::Icon` from `Rewrite/Program/Icon/TitlebarIcon.css`) that
+<a href=#11 id=11 data-nosnippet>11</a>//!   switches between the dark-theme (white plate) and light-theme (black
+<a href=#12 id=12 data-nosnippet>12</a>//!   plate) Land titlebar SVGs under the `.monaco-workbench.vs-dark`/`.vs`/
+<a href=#13 id=13 data-nosnippet>13</a>//!   `.hc-black`/`.hc-light` theme classes; the payload assembles no CSS
+<a href=#14 id=14 data-nosnippet>14</a>//!   strings at runtime.
+<a href=#15 id=15 data-nosnippet>15</a>//! - `Entries() -&gt; Vec&lt;Entry&gt;`: the declared order the payloads prepend in,
+<a href=#16 id=16 data-nosnippet>16</a>//!   with each program read from the live payload directory (`RestPayloadDir`,
+<a href=#17 id=17 data-nosnippet>17</a>//!   set by `Rest Watch` and by `Server::Polyfill` for the tree build) when
+<a href=#18 id=18 data-nosnippet>18</a>//!   that file exists, else the embedded string. Entry payloads target every
+<a href=#19 id=19 data-nosnippet>19</a>//!   workbench entry (`vs/code/browser/workbench/workbench.js`,
+<a href=#20 id=20 data-nosnippet>20</a>//!   `vs/code/electron-browser/workbench/workbench.js` and
+<a href=#21 id=21 data-nosnippet>21</a>//!   `vs/sessions/electron-browser/sessions.js`, the Sessions bundle variant's
+<a href=#22 id=22 data-nosnippet>22</a>//!   boot entry). The last four are the shell polyfill bundles
+<a href=#23 id=23 data-nosnippet>23</a>//!   (`Polyfill/Telemetry`, `Process`, `FileProtocol`, `IPCRenderer`) bundled
+<a href=#24 id=24 data-nosnippet>24</a>//!   by `Server::Polyfill` from `Rewrite/Polyfill/*.ts` at tree-build time (not
+<a href=#25 id=25 data-nosnippet>25</a>//!   embedded; a missing payload dir leaves them empty); they are wire-level
+<a href=#26 id=26 data-nosnippet>26</a>//!   (`UI` false) and skipped only by `Disable`.
+<a href=#27 id=27 data-nosnippet>27</a>//! - `PartZIndex` is currently disabled through
+<a href=#28 id=28 data-nosnippet>28</a>//!   `Table::Payload_Table::Disabled`: `Entries()` filters disabled names out
+<a href=#29 id=29 data-nosnippet>29</a>//!   before applying, so neither its program nor its `__LAND_PART_ZINDEX__`
+<a href=#30 id=30 data-nosnippet>30</a>//!   marker reaches generated workbench output. Its definition, compiled
+<a href=#31 id=31 data-nosnippet>31</a>//!   injector and `Program/Payload/PartZIndex.css` asset are preserved; remove
+<a href=#32 id=32 data-nosnippet>32</a>//!   `"PartZIndex"` from that list to re-enable it.
+<a href=#33 id=33 data-nosnippet>33</a>//! - The lazy-paint, interactivity and macOS titlebar offset stylesheets are
+<a href=#34 id=34 data-nosnippet>34</a>//!   real `.css` assets under `Rewrite/Style/` (`DisableLazyPaint.css`,
+<a href=#35 id=35 data-nosnippet>35</a>//!   `WorkbenchInteractivity.css`, `MacTitlebarOffset.css`). `Files` emits them
+<a href=#36 id=36 data-nosnippet>36</a>//!   through `Apply::Assets` into
+<a href=#37 id=37 data-nosnippet>37</a>//!   `&lt;Root&gt;/vs/workbench/browser/media/land-*.css`, where `Server::Stylesheet`
+<a href=#38 id=38 data-nosnippet>38</a>//!   concatenates them into `workbench.css` and the payload programs link each
+<a href=#39 id=39 data-nosnippet>39</a>//!   emitted asset through a `&lt;link rel="stylesheet"&gt;`; the payload programs
+<a href=#40 id=40 data-nosnippet>40</a>//!   assemble no CSS strings at runtime.
+<a href=#41 id=41 data-nosnippet>41</a>//! - `Accessor_Text() -&gt; String`: the standalone `CELExposeAccessor` module
+<a href=#42 id=42 data-nosnippet>42</a>//!   (embedded from `Payload/CELExposeAccessor.ts`, live when the watch
+<a href=#43 id=43 data-nosnippet>43</a>//!   compiled it), written to the tree by `Expose::Files` rather than prepended
+<a href=#44 id=44 data-nosnippet>44</a>//!   to a workbench entry.
+<a href=#45 id=45 data-nosnippet>45</a>//! - `Apply(Module, Text, Skip, SkipUI) -&gt; Option&lt;Effect&gt;`:
+<a href=#46 id=46 data-nosnippet>46</a>//!   - `None` when `Skip` is set (the master `Disable` gate: vanilla tree) or
+<a href=#47 id=47 data-nosnippet>47</a>//!     no entry names `&lt;Module&gt;`;
+<a href=#48 id=48 data-nosnippet>48</a>//!   - for each matching entry in declared order: a `UI` entry is skipped when
+<a href=#49 id=49 data-nosnippet>49</a>//!     `SkipUI` is set; an entry whose marker is already in `&lt;Text&gt;` is left
+<a href=#50 id=50 data-nosnippet>50</a>//!     alone; otherwise `\n/* &lt;Marker&gt; */\n&lt;Program&gt;\n` is prepended in
+<a href=#51 id=51 data-nosnippet>51</a>//!     declared order;
+<a href=#52 id=52 data-nosnippet>52</a>//!   - `Effect::Rewritten` when at least one entry was prepended,
+<a href=#53 id=53 data-nosnippet>53</a>//!     `Effect::Satisfied` when every matching entry's marker was already
+<a href=#54 id=54 data-nosnippet>54</a>//!     present.
+<a href=#55 id=55 data-nosnippet>55</a>//! - `Files(Root, Skip, SkipUI) -&gt; Report`: walks `&lt;Root&gt;` for the stylesheet
+<a href=#56 id=56 data-nosnippet>56</a>//!   payloads and appends each matching sheet once (marker guarded):
+<a href=#57 id=57 data-nosnippet>57</a>//!   `editor/browser/**/*.css` gets the editor GPU-layer sheet,
+<a href=#58 id=58 data-nosnippet>58</a>//!   `workbench/contrib/terminal/browser/media/*.css` gets the terminal
+<a href=#59 id=59 data-nosnippet>59</a>//!   GPU-layer sheet. It also emits the standalone payload stylesheets into
+<a href=#60 id=60 data-nosnippet>60</a>//!   `&lt;Root&gt;/vs/workbench/browser/media/` through `Apply::Assets` (the two UI
+<a href=#61 id=61 data-nosnippet>61</a>//!   sheets are skipped under `SkipUI`, the macOS titlebar offset sheet is not)
+<a href=#62 id=62 data-nosnippet>62</a>//!   and applies the webview shell patches to the owned `pre/index.html`; a
+<a href=#63 id=63 data-nosnippet>63</a>//!   `Webview::Effect::Refused` reason is recorded in `Report.Refused` (with
+<a href=#64 id=64 data-nosnippet>64</a>//!   the file) rather than counted `Unchanged`.
+<a href=#65 id=65 data-nosnippet>65</a>//! - `MUST NOT` prepend a program twice: the marker comment is the evidence
+<a href=#66 id=66 data-nosnippet>66</a>//!   (mechanism: `Text.contains`).
+<a href=#67 id=67 data-nosnippet>67</a>//!
+<a href=#68 id=68 data-nosnippet>68</a>//! ## Limits
+<a href=#69 id=69 data-nosnippet>69</a>//!
+<a href=#70 id=70 data-nosnippet>70</a>//! - `Apply` matches modules by suffix only; it does not verify the module's
+<a href=#71 id=71 data-nosnippet>71</a>//!   directory.
+<a href=#72 id=72 data-nosnippet>72</a>//! - `Files` does not parse CSS: it appends the declared sheet verbatim and
+<a href=#73 id=73 data-nosnippet>73</a>//!   checks the marker as text.
+<a href=#74 id=74 data-nosnippet>74</a>//! - The payload programs run at module evaluation; a failure inside one is
+<a href=#75 id=75 data-nosnippet>75</a>//!   swallowed by the program itself, not by this module.
+<a href=#76 id=76 data-nosnippet>76</a>//!
+<a href=#77 id=77 data-nosnippet>77</a>//! Because: these are WKWebView/Tauri shell-reality behaviours (polyfills,
+<a href=#78 id=78 data-nosnippet>78</a>//! compositor hints, titlebar geometry, eager boot, telemetry off) that belong
+<a href=#79 id=79 data-nosnippet>79</a>//! to the product tree, not to a Sky page or a Mountain init script - the
+<a href=#80 id=80 data-nosnippet>80</a>//! Server route serves the Rest tree directly and never loads Sky.
+<a href=#81 id=81 data-nosnippet>81</a>
+<a href=#82 id=82 data-nosnippet>82</a></span><span class="kw">pub mod </span>Contract;
+<a href=#83 id=83 data-nosnippet>83</a>
+<a href=#84 id=84 data-nosnippet>84</a><span class="kw">pub mod </span>Entry;
+<a href=#85 id=85 data-nosnippet>85</a>
+<a href=#86 id=86 data-nosnippet>86</a><span class="kw">pub mod </span>Phase;
+<a href=#87 id=87 data-nosnippet>87</a>
+<a href=#88 id=88 data-nosnippet>88</a><span class="kw">pub mod </span>Table;
+<a href=#89 id=89 data-nosnippet>89</a>
+<a href=#90 id=90 data-nosnippet>90</a><span class="kw">pub mod </span>Live;
+<a href=#91 id=91 data-nosnippet>91</a>
+<a href=#92 id=92 data-nosnippet>92</a><span class="kw">pub mod </span>Apply;
+<a href=#93 id=93 data-nosnippet>93</a>
+<a href=#94 id=94 data-nosnippet>94</a><span class="kw">pub mod </span>Macro;
+<a href=#95 id=95 data-nosnippet>95</a>
+<a href=#96 id=96 data-nosnippet>96</a><span class="attr">#[cfg(test)]
+<a href=#97 id=97 data-nosnippet>97</a>#[path = <span class="string">"Payload/Tests/Tests.rs"</span>]
+<a href=#98 id=98 data-nosnippet>98</a></span><span class="kw">mod </span>Tests;
+</code></pre></div></section></main></body></html>

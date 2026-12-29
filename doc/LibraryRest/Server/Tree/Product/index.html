@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Server::Product: the product policy a live module is realised under"><title>LibraryRest::Server::Tree::Product - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Product</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Product</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#serverproduct-the-product-policy-a-live-module-is-realised-under" title="Server::Product: the product policy a live module is realised under">Server::Product: the product policy a live module is realised under</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Server::<wbr>Tree</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryRest</a>::<wbr><a href="../../index.html">Server</a>::<wbr><a href="../index.html">Tree</a></div><h1>Module <span>Product</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryRest/Server/Product.rs.html#1-164">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="serverproduct-the-product-policy-a-live-module-is-realised-under"><a class="doc-anchor" href="#serverproduct-the-product-policy-a-live-module-is-realised-under">§</a>Server::Product: the product policy a live module is realised under</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Struct</code>: the product policy one tree (or one live module) is transformed
+under - <code>Defines</code> (store fold rules for the active variant), <code>Drag</code>
+(selectors extracted from the tree’s CSS), <code>Disable</code> and <code>DisableUIFixes</code>
+(the gates the caller read once), and the selections resolved from the
+store’s <code>Freeze</code> rows and the product’s declared facts (<code>Contracts</code>,
+<code>Disabled</code>, <code>Configure_Selections</code>, <code>Sequential_Selections</code>).</li>
+<li><code>Fn(Out:&amp;Path, Disable:bool, DisableUIFixes:bool) -&gt; Struct</code>: resolves the
+store’s fold rules (<code>Define::Rules::Fn</code> with <code>Define::Variant::Fn</code>),
+extracts the drag selectors (<code>Rewrite::Shapes::Drag::Extract::Fn</code>), and
+resolves the selection families (<code>Resolve</code>): <code>Configure</code> from <code>Configure</code>
+rows, <code>Contracts</code> from <code>Substitute</code> rows, and the product’s declared
+selections (<code>Configure::Witness::Fn</code>, <code>Disable::Witness::Fn</code>,
+<code>Sequential::Witness::Fn</code>) when no <code>Configure</code>, <code>Disable</code> or <code>Sequential</code>
+row is present. <code>Configure::Witness::Fn()</code> (the <code>editContext</code> flip) is the
+source-derived default, so the flip runs without any Freeze row; store
+<code>Configure</code> rows remain an optional override, not a hard dependency. When
+the store carries no <code>Substitute</code> row, <code>Contracts</code> is
+<code>Substitute::Contract::Registry::Realised::Fn()</code> (the contracts Rest ships
+a provider for). A missing store still resolves the declared selections
+and prints a note; it never falls back to <code>Witness</code> for <code>Contracts</code>. After
+<code>Resolve</code>, the opt-in (<code>LAND_CONTRIBUTION_DCE</code>) contribution liveness pass
+(<code>Disable::Liveness::Fn(Out, &amp;Resolved.Disabled)</code>) appends only the High
+workbench-module candidates its compiled-tree guard proves unimported and
+unreferenced; with the variable unset it returns nothing and prints
+nothing, so <code>Disabled</code> is exactly the witness/store selection.</li>
+<li><code>Policy(&amp;self) -&gt; Apply::Policy::Struct&lt;'_&gt;</code>: the whole-tree policy
+<code>Apply::Configured::Fn</code> takes, carrying the resolved selections.</li>
+<li><code>Realize(&amp;self, Module:&amp;str, Text:&amp;str) -&gt; Realize::Outcome::Enum</code>: runs
+<code>Realize::Fn::Fn</code> on one module with the same policy and resolved
+selections (<code>MapExists: false</code>, <code>Bundled: self.Bundled</code>).</li>
+<li><code>Configured(&amp;self, Out:&amp;Path) -&gt; Apply::Report::Struct</code>: the whole-tree
+walk with <code>Policy</code>.</li>
+<li><code>MUST</code> be the one owner of the policy: <code>Server::Run::Fn::Fn</code> and the live
+watch both build it here, so a gate, fold rule or selection cannot differ
+between a tree build and a watched module.</li>
+<li><code>MUST NOT</code> use <code>Witness()</code> for <code>Contracts</code>: a family with no store row
+resolves from the declared contract registry or stays empty.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Extracts drag selectors from <code>Out</code> on every call; it does not cache them.</li>
+<li><code>Realize</code> does not consult a <code>.map</code> sibling (<code>MapExists: false</code>).</li>
+<li>A <code>Disable</code> row names the module in <code>Target</code>, the subject in <code>Key</code> and the
+subject kind (<code>Capability</code> or <code>Contribution</code>) in <code>Value</code>; a <code>Disable</code> row
+may also swap <code>Key</code> and <code>Value</code>. A <code>Sequential</code> row names the module in
+<code>Target</code>, the entry in <code>Key</code> and any JSON literal in <code>Value</code> as the
+selection marker. A row of either kind supersedes the corresponding
+declared witness. The Store <code>Freeze</code> schema (outside this element) must
+admit both kinds before such rows can be written; until then the families
+resolve from the declared witnesses.</li>
+<li>A <code>Configure</code> row fills <code>Selection</code> only as far as its fields go: <code>Key</code>
+names the property, <code>Target</code> names the module (<code>.js</code> appended when absent,
+<code>vs/</code> kept), and <code>Value</code>’s JSON literal type supplies the registration
+shape (<code>true</code>/<code>false</code> -&gt; <code>Boolean</code>, a JSON string -&gt; <code>Schema</code>); any other
+JSON type is skipped with a printed note. The row’s value is shape
+evidence only: <code>Configure</code> flips to fixed constants, so a selection
+carries no desired value. When no valid <code>Configure</code> row is present (or the
+store is missing or unreadable), <code>Configure</code> resolves from the declared
+<code>Configure::Witness::Fn()</code>; the store’s Freeze path is optional.</li>
+<li>A <code>Substitute</code> row is resolved against
+<code>Substitute::Contract::Registry::Registry::Fn</code>: <code>Target</code> names the
+original module, <code>Key</code> names the service token or contract identity, and a
+string <code>Value</code> names a registered provider module; an object <code>Value</code> may
+carry <code>providerModule</code>, <code>exports</code>, <code>includeDefault</code>, <code>identity</code> and
+<code>surface</code>. A row that names no registered contract is skipped with a
+printed note.</li>
+<li>The whole-tree <code>Apply</code> pass is restricted to <code>telemetryService</code>: the
+update contracts are registration surfaces (not materialisable) and
+<code>Substitute::Install</code> places the gallery provider beside a copied upstream
+module whose marker is load-bearing, so re-materialising that original
+would let the next install copy the re-export over the native copy.
+<code>Substitute::Install</code> remains the owner of the update and gallery provider
+placement. An explicit <code>Substitute</code> Freeze row lifts this default
+restriction (the row is the product’s decision). No store reader exists
+for service tokens; the token list is the product’s declared decision.</li>
+</ul>
+<p>Because: a gate, fold rule or selection is one product fact, and a tree
+build and a watched module must not disagree about it.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Applied_Services/index.html" title="mod LibraryRest::Server::Tree::Product::Applied_Services">Applied_<wbr>Services</a></dt><dd>Server::Product::Applied_Services: Applied_Services</dd><dt><a class="mod" href="Configured/index.html" title="mod LibraryRest::Server::Tree::Product::Configured">Configured</a></dt><dd>Server::Product::Configured: Configured</dd><dt><a class="mod" href="Default_Contracts/index.html" title="mod LibraryRest::Server::Tree::Product::Default_Contracts">Default_<wbr>Contracts</a></dt><dd>Server::Product::Default_Contracts</dd><dt><a class="mod" href="Disable_Row/index.html" title="mod LibraryRest::Server::Tree::Product::Disable_Row">Disable_<wbr>Row</a></dt><dd>Server::Product::Disable_Row</dd><dt><a class="mod" href="Fn/index.html" title="mod LibraryRest::Server::Tree::Product::Fn">Fn</a></dt><dd>Server::Product::Fn</dd><dt><a class="mod" href="Freeze_Contract/index.html" title="mod LibraryRest::Server::Tree::Product::Freeze_Contract">Freeze_<wbr>Contract</a></dt><dd>Server::Product::Freeze_Contract</dd><dt><a class="mod" href="Policy/index.html" title="mod LibraryRest::Server::Tree::Product::Policy">Policy</a></dt><dd>Server::Product::Policy: Policy</dd><dt><a class="mod" href="Realize/index.html" title="mod LibraryRest::Server::Tree::Product::Realize">Realize</a></dt><dd>Server::Product::Realize: Realize</dd><dt><a class="mod" href="Resolve/index.html" title="mod LibraryRest::Server::Tree::Product::Resolve">Resolve</a></dt><dd>Server::Product::Resolve</dd><dt><a class="mod" href="Resolved/index.html" title="mod LibraryRest::Server::Tree::Product::Resolved">Resolved</a></dt><dd>Server::Product::Resolved</dd><dt><a class="mod" href="Sequential_Row/index.html" title="mod LibraryRest::Server::Tree::Product::Sequential_Row">Sequential_<wbr>Row</a></dt><dd>Server::Product::Sequential_Row</dd><dt><a class="mod" href="Services/index.html" title="mod LibraryRest::Server::Tree::Product::Services">Services</a></dt><dd>Server::Product::Services</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryRest::Server::Tree::Product::Struct">Struct</a></dt><dd>The product policy one tree (or one live module) is transformed under.</dd></dl></section></div></main></body></html>

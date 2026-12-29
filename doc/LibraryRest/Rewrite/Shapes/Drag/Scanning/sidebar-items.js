@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Collect_Rule","Extract","Region_Value","Visit_Rules"]};

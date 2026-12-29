@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="NLS::Replace: inline the translations a source asks for"><title>LibraryRest::NLS::Replace - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Replace</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Replace</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#nlsreplace-inline-the-translations-a-source-asks-for" title="NLS::Replace: inline the translations a source asks for">NLS::Replace: inline the translations a source asks for</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>NLS</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">LibraryRest</a>::<wbr><a href="../index.html">NLS</a></div><h1>Module <span>Replace</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/LibraryRest/NLS/Replace.rs.html#1-61">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="nlsreplace-inline-the-translations-a-source-asks-for"><a class="doc-anchor" href="#nlsreplace-inline-the-translations-a-source-asks-for">§</a>NLS::Replace: inline the translations a source asks for</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Rewrite::Fn(Source: &amp;str, Bundle: &amp;BBTreeMap&lt;String, String&gt;) -&gt; String</code>:
+parses <code>&lt;Source&gt;</code> as TypeScript and rewrites every <code>localize</code>/<code>localize2</code>
+call (bare or <code>nls.</code>) whose key is a string literal or an info object with
+a string-literal <code>key</code> property and whose key is in <code>&lt;Bundle&gt;</code>:
+<ul>
+<li><code>localize</code> becomes the translated value;</li>
+<li><code>localize2</code> becomes <code>{ value: ..., original: ... }</code>, where <code>value</code> is
+the translated value and <code>original</code> is the call’s default message;</li>
+<li>trailing arguments format <code>{n}</code> placeholders the way <code>vs/nls</code>’s
+<code>_format</code> does: literal arguments (string, numeric, boolean, <code>null</code>,
+<code>undefined</code>) are formatted at build time, and a call with any other
+trailing argument is rewritten to a self-contained inline formatter that
+evaluates the arguments once at run time. <code>localize2</code> formats both
+<code>value</code> and <code>original</code> with the same arguments.</li>
+</ul>
+</li>
+<li><code>MUST</code> escape backslashes, single quotes and line terminators in a stored
+value, the original message and every formatted string so the emitted
+single-quoted literal parses (mechanism: <code>Escape</code>).</li>
+<li>Refuses a missing key as an empty string: returns the original match
+(mechanism: <code>match</code> on <code>Bundle.get</code>).</li>
+<li>Refuses a call that has a second argument which is not a string literal,
+and a <code>localize2</code> call without a string-literal default message, by
+leaving the call unchanged (mechanism: <code>match</code> on
+<code>Argument::StringLiteral</code>).</li>
+<li><code>MUST</code> apply the replacements from the end of the source so earlier byte
+spans keep their offsets (mechanism: reverse-ordered <code>replace_range</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Parses <code>&lt;Source&gt;</code> as TypeScript and ignores parse diagnostics; it does not
+resolve keys built at run time or calls whose key or message is not a
+literal.</li>
+<li>A nested <code>localize</code>/<code>localize2</code> call in a trailing argument of a replaced
+call is rewritten recursively before the argument text is embedded in the
+outer replacement.</li>
+<li>Does not reproduce the pseudo-localization arm of <code>_format</code> at run time:
+an inlined literal is emitted as written. <code>Format::Pseudo::Fn</code> is the pure
+<code>_format</code> pseudo transform for callers that know the active language is
+pseudo (double lowercase <code>aouei</code>, wrap in fullwidth brackets); the runtime
+language check remains the loader’s.</li>
+<li>Does not update source maps.</li>
+<li>A numeric literal argument whose magnitude JavaScript renders in exponent
+notation (<code>abs &lt; 1e-6</code> or <code>abs &gt;= 1e21</code>) is formatted at build time in
+JavaScript’s exponent form (<code>1e+21</code>, <code>1e-7</code>) by <code>Format::Number_Text</code>.</li>
+</ul>
+<p>Because: an inlined build ships the strings instead of the loader, and an
+unknown key must stay exactly as written; trailing arguments still need
+<code>_format</code>’s placeholder substitution, and <code>localize2</code> returns the
+<code>{ value, original }</code> shape the runtime expects, so replacing it with a bare
+string would change its type.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Contract/index.html" title="mod LibraryRest::NLS::Replace::Contract">Contract</a></dt><dd>NLS::Replace::Contract: the replaced span and inline formatter shapes</dd><dt><a class="mod" href="Format/index.html" title="mod LibraryRest::NLS::Replace::Format">Format</a></dt><dd>NLS::Replace::Format: the <code>_format</code> placeholder helpers</dd><dt><a class="mod" href="Rewrite/index.html" title="mod LibraryRest::NLS::Replace::Rewrite">Rewrite</a></dt><dd>NLS::Replace::Rewrite: replace every known localization call</dd></dl></section></div></main></body></html>

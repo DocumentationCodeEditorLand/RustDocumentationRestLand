@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Rewrite::Pass::Builtin: builtin extensions scanned from the shipped manifest"><title>LibraryRest::Rewrite::Pass::Builtin - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Builtin</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Builtin</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#rewritepassbuiltin-builtin-extensions-scanned-from-the-shipped-manifest" title="Rewrite::Pass::Builtin: builtin extensions scanned from the shipped manifest">Rewrite::Pass::Builtin: builtin extensions scanned from the shipped manifest</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Rewrite::<wbr>Pass</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryRest</a>::<wbr><a href="../../index.html">Rewrite</a>::<wbr><a href="../index.html">Pass</a></div><h1>Module <span>Builtin</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryRest/Rewrite/Pass/Builtin.rs.html#1-73">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="rewritepassbuiltin-builtin-extensions-scanned-from-the-shipped-manifest"><a class="doc-anchor" href="#rewritepassbuiltin-builtin-extensions-scanned-from-the-shipped-manifest">§</a>Rewrite::Pass::Builtin: builtin extensions scanned from the shipped manifest</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Files(Root, Skip) -&gt; Report</code>: rewrites the two owned modules under
+<code>Root</code>:
+<ul>
+<li><code>vs/workbench/services/extensionManagement/browser/ builtinExtensionsScannerService.js</code> so its <code>async scanBuiltinExtensions()</code> method is replaced with the method from the
+compiled <code>Builtin/Scanner.ts</code> program (marker <code>/*! LAND_BUILTIN_EXTENSIONS_MANIFEST */</code>), which loads the 80 builtin
+extension rows from the shipped <code>extensions.manifest.json</code> (fetched at
+the first candidate root whose <code>extensions.manifest.json</code> parses as a
+manifest: <code>globalThis.__LAND_BUILTIN_EXTENSIONS_ROOT__</code>, the bundled
+shell root <code>/Static</code> (<code>Maintain</code> materializes
+<code>Static/extensions.manifest.json</code> and <code>Static/extensions/</code>), or the
+upstream <code>FileAccess.asBrowserUri("vs/../../extensions.manifest.json")</code>
+convention, or read from <code>globalThis.__LAND_BUILTIN_EXTENSIONS__</code>) when
+the constructor found none (the built workbench path, where
+<code>environmentService.isBuilt</code> yields <code>bundledExtensions = []</code>). Rows are
+rooted at the same candidate so their <code>location</code> points at the
+extensions the host actually serves;</li>
+<li><code>vs/workbench/services/extensions/electron-browser/ extensionsScannerService.js</code> so the Electron-type workbench (the
+<code>debug-mountain</code> bundle) falls back to the same manifest rows when its
+<code>IFileService</code> scan of <code>URI.file(builtinExtensionsPath)</code> yields nothing
+(the embedded web context has no <code>file://</code> file system). The compiled
+<code>Builtin/Electron.ts</code> program supplies both the two imports (inserted
+after the module’s <code>URI</code> import anchor) and the wrapper appended after
+the module body.</li>
+</ul>
+</li>
+<li><code>MUST</code> be marker-guarded (<code>/*! LAND_BUILTIN_EXTENSIONS_MANIFEST */</code> for
+the browser scanner, <code>/*! LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */</code>
+for the electron scanner) and idempotent: a module that already carries
+its marker, or does not carry the <code>async scanBuiltinExtensions()</code> method
+(mechanism: OXC <code>MethodDefinition</code> span replace), is reported <code>Unchanged</code>.
+The electron wrapper is appended after the module body (after <code>let ExtensionsScannerService = class</code>), because it touches
+<code>ExtensionsScannerService.prototype</code> and a top-level <code>let</code> is in its
+temporal dead zone before the class declaration runs; a marker found
+before the class declaration is repaired by stripping and re-appending.
+The plain-comment electron marker an earlier build wrote is still located,
+so a live tree carrying the old wrapper is repaired, not doubled.</li>
+<li><code>MUST</code> map each manifest row <code>{id, normalized, path}</code> whose
+<code>normalized.schema</code> is <code>Land.ExtensionManifest/1</code> to the same
+<code>IScannedBuiltinExtension</code> shape the dev path builds (<code>identifier: {id}</code>,
+<code>location = joinPath(parent of builtinExtensionsPath, row.path)</code> since
+<code>row.path</code> already includes the <code>extensions/</code> segment, <code>type: ExtensionType.System</code>, <code>isBuiltin: true</code>, <code>manifest</code> projected from the
+normalized typed row (declared activation events preserved),
+<code>targetPlatform: TargetPlatform.WEB</code>, <code>validations: []</code>, <code>isValid: true</code>,
+<code>preRelease: false</code>). A raw <code>manifest</code> field is never consumed.</li>
+<li><code>MUST</code> swallow a fetch/parse error through <code>this.logService.error</code> so the
+scanner still resolves with the promises it has.</li>
+<li>Refuses a missing module or a skip by returning <code>Report::default()</code>
+(mechanism: <code>if let Ok(Text) = ...</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Owns two modules; other extension-scan paths (user extensions, gallery)
+are untouched.</li>
+<li>The manifest must be reachable at the workbench origin
+(<code>extensions.manifest.json</code>, placed by
+<code>Maintain::Build::Mountain::Tauri</code>).</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Constants/index.html" title="mod LibraryRest::Rewrite::Pass::Builtin::Constants">Constants</a></dt><dd>Rewrite::Pass::Builtin::Constants: category router</dd><dt><a class="mod" href="Program/index.html" title="mod LibraryRest::Rewrite::Pass::Builtin::Program">Program</a></dt><dd>Rewrite::Pass::Builtin::Program: category router</dd><dt><a class="mod" href="Result/index.html" title="mod LibraryRest::Rewrite::Pass::Builtin::Result">Result</a></dt><dd>Rewrite::Pass::Builtin::Result: category router</dd></dl></section></div></main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Configuration","Configuration_Overlay","Configuration_Steps","Drag","Drag_Steps","Drag_Titlebar"]};

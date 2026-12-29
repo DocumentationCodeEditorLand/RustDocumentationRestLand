@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Conflicts","Fn","ID","Pass","Refusal","Set"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Collector","From","Wanted"]};

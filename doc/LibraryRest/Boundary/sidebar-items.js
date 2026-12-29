@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Check","ForbiddenDeps","ForbiddenTokens","Report","Scan","Summary"]};

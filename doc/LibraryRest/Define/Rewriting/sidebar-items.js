@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Edit","Imported","Matches","Replacer","Substitute"]};

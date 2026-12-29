@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Server::Generated: the artefacts upstream’s gulp build produces"><title>LibraryRest::Server::Tree::Generated - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Generated</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Generated</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#servergenerated-the-artefacts-upstreams-gulp-build-produces" title="Server::Generated: the artefacts upstream’s gulp build produces">Server::Generated: the artefacts upstream’s gulp build produces</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Server::<wbr>Tree</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryRest</a>::<wbr><a href="../../index.html">Server</a>::<wbr><a href="../index.html">Tree</a></div><h1>Module <span>Generated</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryRest/Server/Generated.rs.html#1-139">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="servergenerated-the-artefacts-upstreams-gulp-build-produces"><a class="doc-anchor" href="#servergenerated-the-artefacts-upstreams-gulp-build-produces">§</a>Server::Generated: the artefacts upstream’s gulp build produces</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Fn(&amp;Layout::Struct) -&gt; anyhow::Result&lt;()&gt;</code>: extracts every
+<code>localize</code>/<code>localize2</code> key and default message per module from the
+compiled JavaScript (and any TypeScript source) tree under
+<code>&lt;Target&gt;/&lt;Out&gt;</code> (<code>NLS::Extract::Read::Modules::Fn</code>), writes
+<code>&lt;Target&gt;/&lt;Out&gt;/nls.messages.js</code> (the message array assigned to
+<code>globalThis._VSCODE_NLS_MESSAGES</code>, ASCII-escaped the way upstream’s
+<code>serializeNlsData</code> writes it), <code>&lt;Target&gt;/&lt;Out&gt;/nls.messages.json</code> (the
+same array as JSON), <code>&lt;Target&gt;/&lt;Out&gt;/nls.metadata.json</code> (VS Code’s core <code>{ keys, messages }</code> document, tab-indented) and
+<code>&lt;Target&gt;/&lt;Out&gt;/nls.keys.json</code> (<code>[[moduleId, [key, ...]], ...]</code>), then
+delegates the stylesheet bundle to <code>Stylesheet::Fn</code> and prints the
+message, module, key and sheet counts. The Agent Host browser credential
+bundle is generated by <code>Server::Run::Fn</code> right after this phase
+(<code>Generated::Agent_Host_Crypto::Fn</code>), so this phase stays a pure
+NLS/stylesheet writer that needs no placed <code>node_modules</code>.</li>
+<li><code>MUST</code> overwrite all four files on every run, so the bytes are a function
+of the tree rather than of what a previous run left (mechanism: <code>Write!</code>
+calls <code>std::fs::write</code>).</li>
+<li><code>MUST</code> keep the message order deterministic:
+<code>NLS::Extract::Read::Modules::Fn</code> sorts files by path and visits calls in
+source order (mechanism: <code>WalkDir::sort_by_file_name</code> and <code>Visit</code> order).</li>
+<li><code>MUST NOT</code> write the stylesheet bundle itself (mechanism: <code>Stylesheet::Fn</code>
+is the one owner).</li>
+<li>Refuses an I/O, serialisation or stylesheet error as <code>Err</code> (mechanism:
+<code>anyhow::Result</code> and <code>?</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Extracts messages from the <code>.js</code>/<code>.mjs</code>/<code>.cjs</code> (and <code>.ts</code>/<code>.tsx</code>/<code>.mts</code>/
+<code>.cts</code>/<code>.jsx</code>) bytes on disk, not from the source map; a call whose key or
+message is not a literal is skipped.</li>
+<li>Does not translate: the one bundle is the English defaults, and there is
+no language-pack projection here. The compiled tree’s NLS assets
+(<code>nls.messages.*</code>, <code>nls.metadata.json</code>, <code>nls.keys.json</code>) hold only the
+extracted English defaults, and the sibling <code>extensions/</code> tree carries no
+<code>vscode-language-pack-*</code> data, so no locale catalogue can be derived
+safely from the Layout/NLS assets. <code>NLS::Replace::Format::Pseudo</code> exposes
+the pure <code>_format</code> pseudo-localization transform for callers that know the
+active language is pseudo.</li>
+<li><code>nls.metadata.json</code>’s <code>keys</code> and <code>messages</code> objects follow
+<code>serde_json::Map</code> key order (sorted), while <code>nls.keys.json</code> keeps the
+module walk order; both new JSON files end with a newline, like
+<code>nls.messages.json</code>.</li>
+<li>Does not create the output directory; the compile has already created it.</li>
+</ul>
+<p>Because: the loader looks messages up by index in the array
+<code>globalThis._VSCODE_NLS_MESSAGES</code>, and the message set is a fact about the
+compiled tree this run produced, not a fixed empty file.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Agent_Host_Crypto/index.html" title="mod LibraryRest::Server::Tree::Generated::Agent_Host_Crypto">Agent_<wbr>Host_<wbr>Crypto</a></dt><dd>Server::Generated::Agent_Host_Crypto: the generated browser credential crypto bundle</dd><dt><a class="mod" href="Serialize_Data/index.html" title="mod LibraryRest::Server::Tree::Generated::Serialize_Data">Serialize_<wbr>Data</a></dt><dd>Server::Generated::Serialize_Data</dd><dt><a class="mod" href="Tabbed/index.html" title="mod LibraryRest::Server::Tree::Generated::Tabbed">Tabbed</a></dt><dd>Server::Generated::Tabbed</dd></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.Fn.html" title="fn LibraryRest::Server::Tree::Generated::Fn">Fn</a></dt><dd>Write the four NLS artefacts upstream’s gulp build produces and the compile
+cannot.</dd></dl></section></div></main></body></html>

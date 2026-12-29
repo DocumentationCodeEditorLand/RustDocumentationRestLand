@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Collect_Shapes","Is_Shape_Name","Parse","Parse_Program","Protocol_Collector","Shape_Argument","Shape_Methods","String_Argument"]};

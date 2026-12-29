@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULTS","DEFAULT_COUNT","DIGEST","PROPERTIES","PROPERTY_COUNT","SCHEMA","SOURCE"],"struct":["DefaultRow","Property"]};

@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Rewrite::Shapes::Program: typed programs placed by AST shape"><title>LibraryRest::Rewrite::Shapes::Program - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Program</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Program</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#rewriteshapesprogram-typed-programs-placed-by-ast-shape" title="Rewrite::Shapes::Program: typed programs placed by AST shape">Rewrite::Shapes::Program: typed programs placed by AST shape</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Rewrite::<wbr>Shapes</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryRest</a>::<wbr><a href="../../index.html">Rewrite</a>::<wbr><a href="../index.html">Shapes</a></div><h1>Module <span>Program</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryRest/Rewrite/Shapes/Program.rs.html#1-112">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="rewriteshapesprogram-typed-programs-placed-by-ast-shape"><a class="doc-anchor" href="#rewriteshapesprogram-typed-programs-placed-by-ast-shape">§</a>Rewrite::Shapes::Program: typed programs placed by AST shape</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Fn(Text: &amp;str, Marker: &amp;str, Steps: &amp;[Step]) -&gt; Outcome</code>: parses <code>&lt;Text&gt;</code>
+as a module, locates each step’s <code>Find</code> shape and applies its <code>Place</code> edit
+through <code>Patch::Fn::Fn</code>.</li>
+<li><code>Apply(Module: &amp;str, Text: &amp;str, Drag: Option&lt;&amp;Drag::Selectors&gt;) -&gt; Option&lt;Effect&gt;</code>: applies the <code>Checkpoint</code>, <code>Enablement</code>, <code>Configuration</code>
+or <code>Drag</code> set whose module suffix matches <code>&lt;Module&gt;</code>; <code>None</code> when no set
+owns it. The <code>Drag</code> set is rendered with the selector lists <code>Drag</code>
+supplies (empty when <code>None</code>).</li>
+<li><code>Apply_Boot(Text: &amp;str) -&gt; Effect</code>: applies the <code>Boot</code> program set.</li>
+<li>The boot/enablement <code>__LAND_HOST_INVOKE__</code> placeholder resolves through
+the active <code>HostTemplate</code> <code>Invoke</code> binding, the bridge-installed
+<code>globalThis.__LAND_HOST__?.Invoke</code>; no Tauri global is hardcoded.</li>
+<li><code>Boot()</code>, <code>Checkpoint()</code>, <code>Enablement()</code>, <code>Drag() -&gt; &amp;'static [Step]</code>: the
+program tables.</li>
+<li><code>Fn(Text, Marker, Steps) -&gt; Outcome</code>: applies a program set verbatim;
+<code>Fn_Values(Text, Marker, Steps, Values) -&gt; Outcome</code> renders <code>Values</code> into
+each step’s program first.</li>
+<li><code>MUST</code> match each step’s shape exactly once: zero hits is <code>Absent</code>, more
+than one is <code>Ambiguous</code> (mechanism: <code>Hits.len()</code> match).</li>
+<li>Refuses a module that does not parse, or a <code>Patch::Fn::Fn</code> refusal, as
+<code>Outcome::Refused</code> (mechanism: <code>Result</code>/<code>match</code>).</li>
+<li>Refuses a second application with <code>Outcome::AlreadyPresent</code> when a
+non-empty marker is already present (mechanism: <code>Text.contains</code>).</li>
+<li>Render helpers (<code>Render</code>, <code>Render_Program</code>, <code>Worker_*_Bootstrap</code>,
+<code>Sequential_Loader_For</code>, <code>Icon_*</code>, <code>OutputFolder_*</code>,
+<code>Substitute_Re_Export_*</code>, <code>Loader_Base_URL_For</code>, <code>Worker_URL_For</code>)
+substitute placeholders in the included <code>.ts</code> programs, including module
+fragments with top-level <code>await</code> or <code>import.meta</code>.</li>
+<li>Each program is read from the live payload directory
+(<code>RestPayloadDir/Program/&lt;Path&gt;.js</code>) when a watch session wrote it there,
+else the compile-time embedded copy (mechanism: <code>Live_Compiled</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>A step’s shape is matched by the node kinds in <code>Find</code> only; it does not
+check surrounding context beyond the shape.</li>
+<li><code>Apply</code> matches a module by suffix only; it does not verify the module’s
+directory.</li>
+<li>The marker text is part of the inserted program; <code>Fn</code> only checks for it
+and does not prepend it.</li>
+<li>Render helpers splice identifier values as expression text and escape
+string/template/regex values for their literal context; they do not
+validate that a spliced expression fits its position.</li>
+</ul>
+<p>Cohesive mechanism: the program tables, <code>Find</code>/<code>Place</code>/<code>Step</code>, <code>Fn</code> and the
+render helpers share one compiled-program include table and one AST
+matcher; splitting would separate a program from the shape that places it.</p>
+<p>Because: the workbench patches are JavaScript programs and emitted shapes;
+a program belongs in a <code>.ts</code> file and a match belongs to the AST the
+compiler already has.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Apply/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Apply">Apply</a></dt><dd>Rewrite::Shapes::Program::Apply: category router</dd><dt><a class="mod" href="Boot/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Boot">Boot</a></dt><dd>Rewrite::Shapes::Program::Boot: Boot category router</dd><dt><a class="mod" href="Checkpoint/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Checkpoint">Checkpoint</a></dt><dd>Rewrite::Shapes::Program::Checkpoint: category router</dd><dt><a class="mod" href="Configure/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Configure">Configure</a></dt><dd>Rewrite::Shapes::Program::Configure: category router</dd><dt><a class="mod" href="Contract/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Contract">Contract</a></dt><dd>Rewrite::Shapes::Program::Contract: category router</dd><dt><a class="mod" href="Enablement/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Enablement">Enablement</a></dt><dd>Rewrite::Shapes::Program::Enablement: category router</dd><dt><a class="mod" href="Macro/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Macro">Macro</a></dt><dd>Rewrite::Shapes::Program::Macro</dd><dt><a class="mod" href="Marker/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Marker">Marker</a></dt><dd>Rewrite::Shapes::Program::Marker: category router</dd><dt><a class="mod" href="Match/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Match">Match</a></dt><dd>Rewrite::Shapes::Program::Match: category router</dd><dt><a class="mod" href="Render/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Render">Render</a></dt><dd>Rewrite::Shapes::Program::Render: Render category router</dd><dt><a class="mod" href="Substitute/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Substitute">Substitute</a></dt><dd>Rewrite::Shapes::Program::Substitute: category router</dd><dt><a class="mod" href="Worker/index.html" title="mod LibraryRest::Rewrite::Shapes::Program::Worker">Worker</a></dt><dd>Rewrite::Shapes::Program::Worker: category router</dd></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.Fn.html" title="fn LibraryRest::Rewrite::Shapes::Program::Fn">Fn</a></dt><dd>Apply one program set to a module.</dd></dl></section></div></main></body></html>

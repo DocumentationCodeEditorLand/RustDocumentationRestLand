@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SCHEMA"],"enum":["Mode","Variant"],"struct":["Row","Table"]};

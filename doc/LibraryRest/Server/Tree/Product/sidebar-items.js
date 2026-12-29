@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Applied_Services","Configured","Default_Contracts","Disable_Row","Fn","Freeze_Contract","Policy","Realize","Resolve","Resolved","Sequential_Row","Services"],"struct":["Struct"]};

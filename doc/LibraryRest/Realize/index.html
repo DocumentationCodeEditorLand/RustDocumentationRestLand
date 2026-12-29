@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Realize: every selected operation that applies to one module"><title>LibraryRest::Realize - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Realize</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Realize</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#realize-every-selected-operation-that-applies-to-one-module" title="Realize: every selected operation that applies to one module">Realize: every selected operation that applies to one module</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate Library<wbr>Rest</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">LibraryRest</a></div><h1>Module <span>Realize</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/LibraryRest/Realize.rs.html#1-64">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="realize-every-selected-operation-that-applies-to-one-module"><a class="doc-anchor" href="#realize-every-selected-operation-that-applies-to-one-module">§</a>Realize: every selected operation that applies to one module</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Fn::Fn(Module: &amp;str, Text: &amp;str, Context: &amp;Context::Struct) -&gt; Outcome::Enum</code>: runs the replacing operations first (<code>Disable</code>,
+<code>Substitute</code>, <code>Sequential</code>, <code>Rewrite::Resource::Loader</code>) and otherwise
+composes the additive operations in fixed order over one text.</li>
+<li><code>Context::Struct</code>: the product selections and facts the text does not
+carry.</li>
+<li><code>Outcome::Enum</code>: <code>Realized(Text)</code>, <code>Unchanged</code>, <code>NotOwned</code> or
+<code>Refused(Reason)</code>.</li>
+<li>Additive operations are non-fatal per operation: a refusing pass records
+its reason and leaves the text from earlier passes in place (mechanism:
+<code>Refused</code> collects reasons while <code>Current</code> keeps the applied text). The
+module is <code>Realized</code> when any additive operation applied, and <code>Refused</code>
+(with the joined reasons) only when none applied.</li>
+<li><code>MUST NOT</code> let two replacing operations both own a module: ambiguous
+contract sets are refused rather than resolved by order (mechanism:
+<code>Substitute::Select::Selection::Enum::Ambiguous</code> -&gt; <code>Refused</code>).</li>
+<li>Records a missing anchor in an owned additive rewrite as a refusal
+(mechanism: <code>State::Fn</code> with a refusal text), reported as <code>Refused</code> only
+when no other additive operation applied; the worker URL rewrite treats
+absence as a silent no-op.</li>
+<li><code>Expose::Patch::Fn::Fn</code> runs for the three modules
+<code>Expose::Patch::Owns::Fn</code> accepts (<code>vs/workbench/browser/web.main.js</code>,
+<code>vs/workbench/browser/web.factory.js</code>,
+<code>vs/workbench/electron-browser/desktop.main.js</code>) only when
+<code>Context::Struct.Skip</code> is false; its <code>Rewritten</code>/<code>Unchanged</code> map to
+applied/satisfied like the other additive passes and it never refuses.</li>
+<li><code>MUST</code> distinguish <code>NotOwned</code> (no operation applies) from <code>Unchanged</code> (at
+least one owned the module and the text is already correct).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Does not check that the resulting text parses; each operation parses what
+it needs.</li>
+<li>The additive sequence is fixed, so the same input always produces the same
+bytes; operations cannot be reordered by the caller.</li>
+</ul>
+<p>Cohesive mechanism: <code>Fn</code>, <code>Replacing</code> and <code>Compose</code> share <code>Context</code> and
+<code>Outcome</code> and dispatch one module through the fixed operation sequence.</p>
+<p>Because: additive operations must compose so a module carrying several
+shapes gets every applicable rewrite, while replacing operations leave no
+body to edit.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Compose/index.html" title="mod LibraryRest::Realize::Compose">Compose</a></dt><dd>The additive operations, applied in one sequence over one text.</dd><dt><a class="mod" href="Context/index.html" title="mod LibraryRest::Realize::Context">Context</a></dt><dd>What the caller knows that the text does not carry.</dd><dt><a class="mod" href="Fn/index.html" title="mod LibraryRest::Realize::Fn">Fn</a></dt><dd>Realise one module through every operation that applies to it.</dd><dt><a class="mod" href="Outcome/index.html" title="mod LibraryRest::Realize::Outcome">Outcome</a></dt><dd>What one module became.</dd><dt><a class="mod" href="Replacing/index.html" title="mod LibraryRest::Realize::Replacing">Replacing</a></dt><dd>The operations that replace the module rather than edit it.</dd><dt><a class="mod" href="State/index.html" title="mod LibraryRest::Realize::State">State</a></dt><dd>Apply one <code>Rewrite::Contract::Outcome::Enum</code> to the compose state.</dd></dl></section></div></main></body></html>

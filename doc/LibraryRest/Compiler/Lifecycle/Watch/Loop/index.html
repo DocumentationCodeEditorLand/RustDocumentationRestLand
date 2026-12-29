@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Compiler::Lifecycle::Watch::Loop: the rebuild loop"><title>LibraryRest::Compiler::Lifecycle::Watch::Loop - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Loop</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Loop</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#compilerlifecyclewatchloop-the-rebuild-loop" title="Compiler::Lifecycle::Watch::Loop: the rebuild loop">Compiler::Lifecycle::Watch::Loop: the rebuild loop</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Compiler::<wbr>Lifecycle::<wbr>Watch</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../../index.html">LibraryRest</a>::<wbr><a href="../../../index.html">Compiler</a>::<wbr><a href="../../index.html">Lifecycle</a>::<wbr><a href="../index.html">Watch</a></div><h1>Module <span>Loop</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../../src/LibraryRest/Compiler/Lifecycle/Watch/Loop.rs.html#1-136">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="compilerlifecyclewatchloop-the-rebuild-loop"><a class="doc-anchor" href="#compilerlifecyclewatchloop-the-rebuild-loop">§</a>Compiler::Lifecycle::Watch::Loop: the rebuild loop</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Fn(Build, Receive, Pending, Stop, Options, Builder) -&gt; anyhow::Result&lt;()&gt;</code>: selects on the stop signal, the bounded watcher
+channel and the coalescing overflow slot, and rebuilds once per TypeScript
+path of a create, data-modification or rename event, until <code>Stop</code> fires or
+the channel closes.</li>
+<li><code>MUST</code> keep listening after a compile error: <code>Failure::Enum::Diagnostic</code>
+is logged per diagnostic and the loop continues (mechanism: <code>match</code>).</li>
+<li><code>MUST</code> end on a closed channel: <code>Receive.recv()</code> returning <code>None</code> drains a
+coalesced overflow and then breaks the loop rather than parking on a queue
+nobody reads (mechanism: <code>match</code>).</li>
+<li><code>MUST</code> drain the bounded queue before the overflow slot so a saturated
+queue cannot starve the events already queued (mechanism: <code>biased</code> select
+order).</li>
+<li>Refuses a build that cannot run: <code>Failure::Enum::Pipeline</code> is logged once
+and returned as <code>Err</code> (mechanism: <code>match</code>/<code>Result</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>A create, a <code>Modify(Data)</code> or a rename on a TypeScript path (<code>.ts</code>,
+<code>.tsx</code>, <code>.mts</code>, <code>.cts</code>) triggers a rebuild; other event kinds and
+extensions are ignored. A create or rename path is rebuilt only when it is
+a file on disk, so the old name of a rename is not compiled; a remove does
+not trigger, because the loop does not delete compiled output.</li>
+<li>A watcher error (<code>Err</code> from the channel) is logged and does not end the
+loop.</li>
+<li>A coalesced overflow event carries the merged paths of the triggers that
+arrived while the queue was full; rebuild order between those paths is the
+merge order, not the write order.</li>
+</ul>
+</div></details></section></div></main></body></html>

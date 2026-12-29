@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["Artifact_Path","Contribution_Path","Derived_Provenance","Schema"],"fn":["Canonical","Check","Derive","Findings","Publish_To","Render","Rows","Write"],"mod":["Table"],"struct":["DefaultRow","Finding","Model","Property"]};

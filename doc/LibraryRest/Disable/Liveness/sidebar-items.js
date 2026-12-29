@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["Environment"],"fn":["Enabled","Fn","Guard"],"mod":["Table"],"struct":["Candidate","Verdict"]};

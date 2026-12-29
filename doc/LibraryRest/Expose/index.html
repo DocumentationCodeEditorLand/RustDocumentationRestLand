@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Expose: hand the workbench’s services to the shell"><title>LibraryRest::Expose - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Expose</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Expose</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#expose-hand-the-workbenchs-services-to-the-shell" title="Expose: hand the workbench’s services to the shell">Expose: hand the workbench’s services to the shell</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate Library<wbr>Rest</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">LibraryRest</a></div><h1>Module <span>Expose</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/LibraryRest/Expose.rs.html#1-54">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="expose-hand-the-workbenchs-services-to-the-shell"><a class="doc-anchor" href="#expose-hand-the-workbenchs-services-to-the-shell">§</a>Expose: hand the workbench’s services to the shell</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Patch::Outcome::Enum</code>: <code>Rewritten(String)</code> when a module was patched,
+<code>Unchanged</code> when it was already injected, unanchored or unparseable.</li>
+<li><code>Patch::Marker::Const</code>: the text marker the injection adds
+(<code>CELExposeAccessor</code>), used to detect a module already patched.</li>
+<li><code>Patch::Owns::Fn(&lt;Path&gt;) -&gt; bool</code>: whether the path is one of the three
+workbench-creating modules (<code>vs/workbench/browser/web.main.js</code>,
+<code>vs/workbench/browser/web.factory.js</code>,
+<code>vs/workbench/electron-browser/desktop.main.js</code>); the
+<code>vs/sessions/browser</code> copies are NOT owned.</li>
+<li><code>Patch::Fn::Fn(&lt;Text&gt;, &lt;Path&gt;) -&gt; Patch::Outcome::Enum</code>: patches one of
+the three workbench-creating modules by inserting the accessor import and
+call after the anchor nodes. <code>web.main.js</code> and <code>desktop.main.js</code> import
+and call <code>ExposeAccessor(instantiationService)</code>; <code>web.factory.js</code> imports
+and calls <code>OnWorkbenchReady(workbench)</code>.</li>
+<li><code>Accessor::Files::Fn(&lt;Root&gt;, &lt;Skip&gt;) -&gt; Accessor::Report::Struct</code>: writes
+the compiled <code>CELExposeAccessor</code> module
+(<code>Rewrite::Shapes::Payload::Live::Accessor_Text::Fn</code>) to
+<code>&lt;Root&gt;/vs/workbench/browser/CELExposeAccessor.js</code>, rewriting it when the
+compiled text changed; <code>Skip</code> returns
+<code>Accessor::Report::Struct::default()</code>.</li>
+<li><code>MUST NOT</code> patch twice: a text containing <code>Patch::Marker::Const</code> is
+<code>Unchanged</code> (mechanism: <code>Text.contains</code>).</li>
+<li><code>MUST NOT</code> guess an anchor: a module without the expected import or
+startup/complete node is returned <code>Unchanged</code> (mechanism:
+<code>Option</code>/<code>match</code>).</li>
+<li><code>MUST</code> insert edits back to front so earlier offsets stay valid
+(mechanism: descending sort).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Paths outside the three owned modules, and texts that fail to parse, are
+returned <code>Unchanged</code> without diagnostics.</li>
+<li>Anchors are AST nodes: an import of <code>/nls.js</code> or <code>../../nls.js</code> for
+desktop, an import ending <code>performance.js</code> for web, a declarator named
+<code>instantiationService</code> initialised by a <code>startup()</code> call, and a call to
+<code>complete</code> with a <code>workbench</code> argument; a renamed anchor is not followed.</li>
+<li>The injected import binds <code>ExposeAccessor as __CEL_ExposeAccessor</code> on
+every branch and additionally <code>OnWorkbenchReady as __CEL_OnWorkbenchReady</code>
+on <code>web.factory.js</code>; both exports come from the sibling
+<code>CELExposeAccessor.js</code> written by <code>Accessor::Files</code>.</li>
+</ul>
+<p>Because: stock VS Code keeps the instantiation service inside
+<code>BrowserMain.open()</code> and completes <code>workbenchPromise</code> with the <code>IWorkbench</code>
+facade, so the compiled modules are patched narrowly and idempotently.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Accessor/index.html" title="mod LibraryRest::Expose::Accessor">Accessor</a></dt><dd>Write the compiled <code>CELExposeAccessor</code> module into the workbench tree.</dd><dt><a class="mod" href="Patch/index.html" title="mod LibraryRest::Expose::Patch">Patch</a></dt><dd>Patch one workbench-creating module with the accessor import and call.</dd></dl></section></div></main></body></html>

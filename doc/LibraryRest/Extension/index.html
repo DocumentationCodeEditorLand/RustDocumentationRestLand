@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Extension: derive the extension manifest from the trees"><title>LibraryRest::Extension - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Extension</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Extension</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#extension-derive-the-extension-manifest-from-the-trees" title="Extension: derive the extension manifest from the trees">Extension: derive the extension manifest from the trees</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate Library<wbr>Rest</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">LibraryRest</a></div><h1>Module <span>Extension</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/LibraryRest/Extension.rs.html#1-73">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="extension-derive-the-extension-manifest-from-the-trees"><a class="doc-anchor" href="#extension-derive-the-extension-manifest-from-the-trees">§</a>Extension: derive the extension manifest from the trees</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Fn(&amp;Layout::Struct) -&gt; Result&lt;()&gt;</code>: scans the built-in extension root and
+the user roots (<code>~/.land</code>, <code>~/.fiddee</code>, <code>~/.vscode</code>), resolves
+<code>package.nls.json</code> placeholders, keeps the first extension for each id,
+and writes <code>&lt;Target&gt;/extensions.manifest.json</code> with the extensions sorted
+by id and paths slash-normalised, with a printed count. Each row carries
+the <code>Land.ExtensionManifest/1</code> normalized typed row owned by
+<code>Hosted::ExtensionManifest</code> (no raw <code>package.json</code> manifest).</li>
+<li><code>Roots(&amp;Path, &lt;Entry&gt;) -&gt; Option&lt;(PathBuf, PathBuf)&gt;</code>: maps an <code>out/...</code>
+or <code>&lt;Prefix&gt;/out/...</code> entry to its <code>src/</code> and <code>out/</code> roots; any other
+entry (such as a <code>dist/</code> bundle) answers <code>None</code>.</li>
+<li><code>Compile(&amp;Layout::Struct) -&gt; Result&lt;()&gt;</code>: compiles every built-in
+extension whose manifest declares a per-file <code>out/</code> <code>main</code> or <code>browser</code>
+entry from its <code>src/</code> tree, counting already-built, missing and bundled
+extensions.</li>
+<li><code>Browser(&amp;Path) -&gt; Result&lt;usize&gt;</code>: bundles every declared
+<code>dist/browser/...</code> browser entry from the per-file module the compiler
+emitted under <code>out/</code>, so the Web Worker extension host finds the entry its
+manifest names.</li>
+<li><code>Webview(&amp;Path) -&gt; Result&lt;usize&gt;</code>: bundles the notebook renderer and
+preview scripts the shipped built-ins declare from their TypeScript
+sources (<code>renderer-out/</code>, <code>notebook-out/</code>, <code>media/index.js</code>) and stages
+the simple-browser codicon assets beside its script.</li>
+<li><code>Builtin(&amp;Layout::Struct) -&gt; Result&lt;()&gt;</code>: stages the marketplace built-ins
+<code>product.json</code> pins (<code>builtInExtensions</code>) into the extensions root from a
+SHA-256-verified cache archive or the configured gallery, before the
+manifest scan runs.</li>
+<li><code>MUST</code> keep the first root’s id: a later root cannot displace an id
+already seen (mechanism: <code>HashSet::insert</code>).</li>
+<li>Refuses read, JSON or compile failures with an error (mechanism:
+<code>anyhow::Result</code>/<code>?</code>); an unreadable extension root contributes no
+extensions.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Built-in extensions whose directory is in
+<code>Artifact::Server::Candidate::Excluded()</code> are skipped in the manifest.</li>
+<li>A built-in extension’s recorded path is <code>&lt;Extension&gt;/&lt;dir&gt;</code> relative to
+the app root, not the staging path.</li>
+<li>An extension directory without a readable or parseable <code>package.json</code>, or
+without an <code>id</code>/<code>name</code>, is skipped by <code>Scan</code> without a diagnostic.</li>
+</ul>
+<p>Because: the manifest is derived from the roots the build actually produced,
+in one process, rather than from a consumer-supplied path read one file at a
+time.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Browser/index.html" title="mod LibraryRest::Extension::Browser">Browser</a></dt><dd>Bundling of the declared browser entry points.</dd><dt><a class="mod" href="Builtin/index.html" title="mod LibraryRest::Extension::Builtin">Builtin</a></dt><dd>Staging of the marketplace built-ins <code>product.json</code> pins.</dd><dt><a class="mod" href="Catalog/index.html" title="mod LibraryRest::Extension::Catalog">Catalog</a></dt><dd>The built-in extension rows derived from the pinned manifests.</dd><dt><a class="mod" href="Compile/index.html" title="mod LibraryRest::Extension::Compile">Compile</a></dt><dd>The extension manifest derivation and its helpers.</dd><dt><a class="mod" href="Manifest/index.html" title="mod LibraryRest::Extension::Manifest">Manifest</a></dt><dd>The manifest derivation leaves.</dd><dt><a class="mod" href="Packages/index.html" title="mod LibraryRest::Extension::Packages">Packages</a></dt><dd>Placement of the runtime packages the built-ins import.</dd><dt><a class="mod" href="Tree_Archive/index.html" title="mod LibraryRest::Extension::Tree_Archive">Tree_<wbr>Archive</a></dt><dd>Shared canonical tree archive codec for extension compile and package
+caches.</dd><dt><a class="mod" href="Webview/index.html" title="mod LibraryRest::Extension::Webview">Webview</a></dt><dd>Bundling of the declared notebook renderer and preview scripts.</dd></dl></section></div></main></body></html>

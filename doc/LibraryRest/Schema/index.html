@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="The VS Code TypeScript schema parser and its procedural fixture generator."><title>LibraryRest::Schema - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Schema</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Schema</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#schema-the-vs-code-typescript-schema-parser" title="Schema: the VS Code TypeScript schema parser">Schema: the VS Code TypeScript schema parser</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate Library<wbr>Rest</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">LibraryRest</a></div><h1>Module <span>Schema</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/LibraryRest/Schema.rs.html#1-76">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>The VS Code TypeScript schema parser and its procedural fixture generator.</p>
+<h2 id="schema-the-vs-code-typescript-schema-parser"><a class="doc-anchor" href="#schema-the-vs-code-typescript-schema-parser">§</a>Schema: the VS Code TypeScript schema parser</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Fn(&lt;LanguageFeatures&gt;, &lt;ExtHost&gt;, &lt;Out&gt;) -&gt; Result&lt;usize, String&gt;</code>:
+derives the <code>vscode.d.ts</code> path from <code>ExtHost</code>, parses all three files and
+writes <code>&lt;Out&gt;/Schema.json</code>; returns the extracted language-feature
+declaration count (interface fields + interface methods + <code>languages</code>
+methods).</li>
+<li><code>Fn_With_API(&lt;LanguageFeatures&gt;, &lt;ExtHost&gt;, &lt;VSCodeDts&gt;, &lt;Out&gt;) -&gt; Result&lt;usize, String&gt;</code>: same, with an explicit <code>vscode.d.ts</code> path.</li>
+<li><code>Model_Fn(&lt;LanguageFeatures&gt;, &lt;ExtHost&gt;) -&gt; Result&lt;Model, String&gt;</code>: parses
+all three sources (deriving <code>vscode.d.ts</code> from <code>ExtHost</code>) and returns the
+full model including <code>API</code>.</li>
+<li><code>Fn_With_Model(&lt;Model&gt;, &lt;Out&gt;) -&gt; Result&lt;usize, String&gt;</code>: writes
+<code>&lt;Out&gt;/Schema.json</code> from an already parsed model without re-parsing, for
+callers that reuse one model across stages.</li>
+<li><code>Parse::Fn(&lt;LanguageFeatures&gt;, &lt;ExtHost&gt;) -&gt; Result&lt;Model, String&gt;</code>:
+returns the model with an empty <code>API</code>.</li>
+<li><code>Parse::Fn_With_API(&lt;LanguageFeatures&gt;, &lt;ExtHost&gt;, &lt;VSCodeDts&gt;) -&gt; Result&lt;Model, String&gt;</code>: returns the model including <code>API</code>.</li>
+<li><code>Parse::API(&lt;VSCodeDts&gt;) -&gt; Result&lt;Vec&lt;API::Struct&gt;, String&gt;</code>: returns the
+exported namespace functions sorted by <code>(Namespace, Name)</code> with overloads
+in source order.</li>
+<li><code>Parse::Types(&lt;VSCodeDts&gt;) -&gt; Result&lt;Types, String&gt;</code>: returns the
+<code>vscode.d.ts</code> declaration inventory (interfaces, classes, enums, aliases,
+events, namespaces, variables, functions).</li>
+<li><code>API_Params(&lt;Model&gt;) -&gt; BBTreeMap&lt;String, Vec&lt;API_Param&gt;&gt;</code>: maps
+<code>&lt;Namespace&gt;.&lt;Name&gt;</code> to the first source-order overload’s parameters.</li>
+<li><code>Method</code> carries structured <code>Params</code> (name, exact type text, optionality
+and rest flag from the OXC formal parameter list) and the exact <code>Return</code>
+type text; <code>Signature</code> is rendered from them through OXC codegen
+(<code>Render_Signature</code>). <code>API_Param</code> keeps its name/type/optional shape.</li>
+<li><code>MUST</code> copy every identifier and type text verbatim from the AST; names
+are never guessed or normalized, so near-duplicates stay distinct.</li>
+<li>Refuses a missing or unparsable source file (mechanism: <code>Result</code> naming
+the path and every parse diagnostic).</li>
+<li>Refuses a missing <code>ILanguageFeaturesService</code> interface or <code>languages</code>
+object, or more than one of either (mechanism: <code>Result</code>), never an empty
+schema.</li>
+<li>Refuses a missing <code>declare module 'vscode'</code> block (mechanism: <code>Result</code>
+naming the path).</li>
+<li>Declares the <code>Model</code> category (<code>Shape</code>, <code>Operation</code>, <code>Build</code>, <code>Collect</code>,
+<code>Parse</code>, <code>API</code>) and the <code>Sources</code> category (<code>Fixture</code>, <code>Inventory</code>,
+<code>Protocol</code>, <code>Types</code>, <code>Unified</code>); each category router declares its
+children from <code>Schema/&lt;Child&gt;.rs</code>.</li>
+<li>Public re-export contract: <code>pub use Model::*;</code>, <code>pub use Sources::*;</code>
+preserve every old path <code>Schema::&lt;Child&gt;</code>.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>No regex, line scan or token matching decides a fact; every fact comes
+from an OXC AST node.</li>
+<li>Only <code>readonly &lt;field&gt;: LanguageFeatureRegistry&lt;T&gt;</code> interface properties
+are recorded as <code>Field</code>; other properties are skipped.</li>
+<li>Interface methods are recorded by exact name; <code>languages</code> object members
+are recorded only when named <code>register*Provider</code>.</li>
+<li><code>Method.Params</code> carries name, type, optionality and rest flag only;
+default values, <code>this</code> parameters and method type parameters are not
+captured.</li>
+<li><code>Method.Signature</code> is OXC codegen output: object-literal parameter or
+return types render multi-line, unlike the old whitespace-collapsed slice;
+identifier and simple type signatures stay single-line.</li>
+<li><code>API_Params</code> keeps only the first overload per <code>&lt;Namespace&gt;.&lt;Name&gt;</code>; every
+overload stays in <code>Model.API</code>.</li>
+<li><code>Fn</code> derives <code>vscode.d.ts</code> only from the standard <code>extHost.api.impl.ts</code>
+layout (<code>&lt;Editor&gt;/src/vs/workbench/api/common/</code> -&gt;
+<code>&lt;Editor&gt;/src/vscode-dts/vscode.d.ts</code>).</li>
+<li><code>Slice</code> collapses whitespace and clamps out-of-range spans.</li>
+</ul>
+</div></details><h2 id="reexports" class="section-header">Re-exports<a href="#reexports" class="anchor">§</a></h2><dl class="item-table reexports"><dt><code>pub use <a class="mod" href="Model/index.html" title="mod LibraryRest::Schema::Model">Model</a>::*;</code></dt><dt><code>pub use <a class="mod" href="Sources/index.html" title="mod LibraryRest::Schema::Sources">Sources</a>::*;</code></dt></dl><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Model/index.html" title="mod LibraryRest::Schema::Model">Model</a></dt><dd>Schema::Model: the schema model, parsing and API surface</dd><dt><a class="mod" href="Sources/index.html" title="mod LibraryRest::Schema::Sources">Sources</a></dt><dd>Schema::Sources: fixtures and source-specific declaration inventories</dd></dl></section></div></main></body></html>

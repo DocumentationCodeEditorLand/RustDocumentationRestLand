@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Apply","Apply_Element","Apply_Pre_Index","Patch_Blob","Patch_Csp","Patch_Sandbox","Patch_Sandbox_Element"]};

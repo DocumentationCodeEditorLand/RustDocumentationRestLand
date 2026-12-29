@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Server::Dependency: the runtime packages the compiled tree references"><title>LibraryRest::Server::Tree::Dependency - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Dependency</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Dependency</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#serverdependency-the-runtime-packages-the-compiled-tree-references" title="Server::Dependency: the runtime packages the compiled tree references">Server::Dependency: the runtime packages the compiled tree references</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Server::<wbr>Tree</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryRest</a>::<wbr><a href="../../index.html">Server</a>::<wbr><a href="../index.html">Tree</a></div><h1>Module <span>Dependency</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryRest/Server/Dependency.rs.html#1-326">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="serverdependency-the-runtime-packages-the-compiled-tree-references"><a class="doc-anchor" href="#serverdependency-the-runtime-packages-the-compiled-tree-references">§</a>Server::Dependency: the runtime packages the compiled tree references</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Fn(Paths: &amp;Layout::Struct, Out: &amp;str) -&gt; anyhow::Result&lt;Vec&lt;(String, String)&gt;&gt;</code>: reads <code>Paths.Dependency/package.json</code>, scans every <code>.js</code> file
+under <code>&lt;Out&gt;/vs</code> via <code>Server::File::Fn</code>, and returns each referenced bare
+package with its declared version range or an empty string when
+undeclared, sorted by package name. Packages declared under Rest’s own
+manifest <code>landWorkbenchAssets</code> are always included (side <code>Webview</code>): the
+workbench loads them by URL under <code>&lt;node_modules&gt;/&lt;name&gt;/...</code> rather than
+through a bare import specifier, so the AST scan cannot see them, yet they
+must be placed in the tree’s root <code>node_modules</code>.</li>
+<li><code>MUST</code> take specifiers from the AST via <code>Reach::Specifiers::Fn</code>, not from
+a text scan (mechanism: OXC <code>Visit</code>).</li>
+<li><code>MUST</code> skip relative or absolute paths, Node builtins (<code>node:</code> stripped)
+and <code>electron</code> (mechanism: <code>Package</code> returning <code>None</code> and <code>Is_Builtin</code>
+check).</li>
+<li><code>MUST</code> skip a package the upstream manifest declares only under
+<code>devDependencies</code> (not in <code>dependencies</code>): upstream VS Code’s dev/test
+packages (<code>@anthropic-ai/claude-agent-sdk</code>, <code>asar</code>, <code>mocha</code>, <code>sinon</code>,
+<code>sinon-test</code>, …) are installed in the Land workspace only for test
+staging, so a product build must never place them into the tree even when
+a compiled module carries a dev-fallback dynamic <code>import('name')</code> of one.
+A package declared in <code>dependencies</code> (or in both) is kept; an undeclared
+package (<code>vsda</code>) keeps its existing empty-version behaviour and is
+filtered by the caller.</li>
+<li>Refuses an unreadable or unparsable manifest, or a manifest with no
+<code>dependencies</code> object, as <code>Err</code> (mechanism: <code>Result</code>/<code>ok_or_else</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Includes undeclared packages with an empty value; the set is not an
+intersection with the manifest.</li>
+<li>Reads <code>dependencies</code> and <code>devDependencies</code> only; <code>optionalDependencies</code>
+and <code>peerDependencies</code> are not consulted.</li>
+<li>Does not check that a package is installed or resolve its subpath.</li>
+<li><code>landWorkbenchAssets</code> entries carry the declared range from Rest’s
+manifest; the upstream manifest’s range wins when it also declares the
+package.</li>
+</ul>
+<p>Because: the package set is derived from the tree and the manifest rather
+than kept as a hand-maintained list.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Package/index.html" title="mod LibraryRest::Server::Tree::Dependency::Package">Package</a></dt><dd>Server::Dependency::Package: category router</dd><dt><a class="mod" href="Sides/index.html" title="mod LibraryRest::Server::Tree::Dependency::Sides">Sides</a></dt><dd>Server::Dependency::Sides</dd></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.Fn.html" title="fn LibraryRest::Server::Tree::Dependency::Fn">Fn</a></dt></dl></section></div></main></body></html>

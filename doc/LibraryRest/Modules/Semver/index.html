@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="npm-style version ranges used by the engine and peer checks."><title>LibraryRest::Modules::Semver - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Semver</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Semver</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#modulessemver-compare-a-package-version-against-a-range" title="Modules::Semver: compare a package version against a range">Modules::Semver: compare a package version against a range</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Modules</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">LibraryRest</a>::<wbr><a href="../index.html">Modules</a></div><h1>Module <span>Semver</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/LibraryRest/Modules/Semver.rs.html#1-70">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>npm-style version ranges used by the engine and peer checks.</p>
+<h2 id="modulessemver-compare-a-package-version-against-a-range"><a class="doc-anchor" href="#modulessemver-compare-a-package-version-against-a-range">§</a>Modules::Semver: compare a package version against a range</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Satisfies(&lt;Range&gt;, &lt;Version&gt;) -&gt; Option&lt;bool&gt;</code>: whether <code>&lt;Version&gt;</code>
+satisfies the npm-style <code>&lt;Range&gt;</code>, or <code>None</code> when either the version or
+the range cannot be interpreted.</li>
+<li><code>MUST</code> support the range forms package manifests use for <code>engines</code> and
+<code>peerDependencies</code>: <code>*</code>/<code>x</code>, exact and partial versions, <code>=</code>, <code>&gt;</code>, <code>&gt;=</code>,
+<code>&lt;</code>, <code>&lt;=</code>, <code>^</code>, <code>~</code>, hyphen ranges (<code>a - b</code>), whitespace-separated
+intersections and <code>||</code> alternatives.</li>
+<li><code>MUST</code> be conservative: an unparseable range or version answers <code>None</code>,
+never a false mismatch.</li>
+<li><code>Normalize_Range(&lt;range&gt;) -&gt; String</code>: trim a range and read an empty one
+as unconstrained (<code>*</code>).</li>
+<li><code>Accepts(&lt;range&gt;, &lt;version&gt;) -&gt; bool</code>: whether a version satisfies a
+range, accepting conservatively when the range or version cannot be
+interpreted (mechanism: <code>Satisfies</code>).</li>
+<li><code>Exact_Pin(&lt;range&gt;, &lt;version&gt;) -&gt; bool</code>: whether the range is the exact
+installed version, so a prerelease pin such as <code>0.0.2-205</code> prefers that
+suffix over another with the same numeric core.</li>
+<li><code>Version_Order(&lt;a&gt;, &lt;b&gt;) -&gt; Ordering</code>: candidate ordering for placement:
+numeric components first, then the prerelease suffix (a release ranks
+above the same core with a suffix, numeric identifiers compared
+numerically).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>The range grammar and ordering live in <code>Hosted::ExtensionCompatibility</code>;
+this module is the Rest placement facade over that one owner.</li>
+<li>A prerelease/build suffix on the version is ignored for ordering, and
+npm’s prerelease opt-in rules are not modelled.</li>
+<li><code>!=</code>, <code>npm:</code> aliases, tags and workspace/file specs are not ranges and
+answer <code>None</code>.</li>
+</ul>
+</div></details></section></div></main></body></html>

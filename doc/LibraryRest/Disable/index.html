@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Disable: a selected capability, realised as an inert contribution"><title>LibraryRest::Disable - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Disable</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Disable</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#disable-a-selected-capability-realised-as-an-inert-contribution" title="Disable: a selected capability, realised as an inert contribution">Disable: a selected capability, realised as an inert contribution</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate Library<wbr>Rest</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">LibraryRest</a></div><h1>Module <span>Disable</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/LibraryRest/Disable.rs.html#1-78">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="disable-a-selected-capability-realised-as-an-inert-contribution"><a class="doc-anchor" href="#disable-a-selected-capability-realised-as-an-inert-contribution">§</a>Disable: a selected capability, realised as an inert contribution</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Subject::Enum</code>: what a selection is about: <code>Capability(&lt;ID&gt;)</code> or
+<code>Contribution(&lt;ID&gt;)</code>; the name is owned text so a store resolver can build
+it.</li>
+<li><code>Selection::Struct</code>: one selected <code>Subject::Enum</code> and the owned <code>Module</code>
+path that realises it.</li>
+<li><code>Marker::Const</code>: the text every disabled module contains.</li>
+<li><code>Body::Const</code>: the inert module body that replaces a disabled module.</li>
+<li><code>Witness::Fn() -&gt; Vec&lt;Selection::Struct&gt;</code>: the declared disable-policy
+witness rows (the retained issue contributions and the Electron-only
+process explorer), kept as a differential witness rather than production
+policy.</li>
+<li><code>Fn::Fn(&amp;[Selection::Struct], &lt;Module&gt;, &lt;Text&gt;) -&gt; Outcome::Enum</code>:
+disables <code>&lt;Module&gt;</code> when a selection names it, and answers <code>NotOwned</code>
+otherwise.</li>
+<li><code>Retained::Fn(&amp;Selection::Struct) -&gt; bool</code>: withholds a selection whose
+module still registers services that outside consumers inject (the
+<code>DisabledImpact</code> rule); <code>Server::Product::Resolve</code> filters both the
+witness and store <code>Disable</code> rows through it.</li>
+<li><code>Liveness::Fn(Out, Existing) -&gt; Vec&lt;Selection::Struct&gt;</code>: the opt-in
+(<code>LAND_CONTRIBUTION_DCE</code>) build-time DCE pass. It reads the generated
+<code>Configuration/Generated/ContributionLiveness.rs</code> table emitted by
+<code>Maintain ContributionGraph Emit</code>, keeps every row that is not proven
+unused over the compiled tree (graph-kept, missing, retained,
+already-selected, imported or referenced) and returns only the remaining
+selections. Disabled by default: no selections and no log lines.</li>
+<li><code>MUST</code> match a module on whole path segments, never on the tail of a
+longer name (mechanism: equality or <code>/{Module}</code> suffix).</li>
+<li>Refuses a second disable with <code>AlreadyDisabled</code> and an unselected module
+with <code>NotOwned</code> (mechanism: <code>Outcome</code>/<code>match</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Whole-module disabling is blunt: a contribution module that also registers
+commands the product uses must be narrowed to a registration removal, not
+selected here.</li>
+<li><code>Witness::Fn</code> is a differential witness, not the production selection
+input.</li>
+<li><code>Subject::Enum</code> and <code>Module</code> are owned <code>String</code>s so a resolver can build
+them; a <code>Disable</code> Freeze row resolves these selections from the store
+through <code>Server::Product::Disable_Row::Fn</code> (<code>Target</code> is the module and
+<code>Key</code>/<code>Value</code> carry the subject name and kind).</li>
+</ul>
+<p>Because: the architecture is the set of registered contributions and the
+capabilities they require, and the module paths are a drifting projection of
+it.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Body/index.html" title="mod LibraryRest::Disable::Body">Body</a></dt><dd>The inert body that replaces a disabled module.</dd><dt><a class="mod" href="Fn/index.html" title="mod LibraryRest::Disable::Fn">Fn</a></dt><dd>Decide one module’s body from the selected subjects.</dd><dt><a class="mod" href="Liveness/index.html" title="mod LibraryRest::Disable::Liveness">Liveness</a></dt><dd>The opt-in build-time DCE pass driven by the derived contribution liveness
+table.</dd><dt><a class="mod" href="Marker/index.html" title="mod LibraryRest::Disable::Marker">Marker</a></dt><dd>The text every disabled module contains.</dd><dt><a class="mod" href="Outcome/index.html" title="mod LibraryRest::Disable::Outcome">Outcome</a></dt><dd>What one module’s body should become.</dd><dt><a class="mod" href="Retained/index.html" title="mod LibraryRest::Disable::Retained">Retained</a></dt><dd>Whether a disable selection is withheld because outside consumers still
+inject the services its module registers.</dd><dt><a class="mod" href="Selection/index.html" title="mod LibraryRest::Disable::Selection">Selection</a></dt><dd>One selected subject and the module that currently realises it.</dd><dt><a class="mod" href="Subject/index.html" title="mod LibraryRest::Disable::Subject">Subject</a></dt><dd>What a selection is about, in the architecture rather than in the tree.</dd><dt><a class="mod" href="Witness/index.html" title="mod LibraryRest::Disable::Witness">Witness</a></dt><dd>The declared disable-policy witness rows, kept as a differential witness.</dd></dl></section></div></main></body></html>

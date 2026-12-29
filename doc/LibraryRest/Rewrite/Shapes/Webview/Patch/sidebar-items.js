@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Csp_Pattern","Csp_Replacement","Sandbox_Pre_Index_Pattern","Sandbox_Replacement","Service_Worker_Edits"]};

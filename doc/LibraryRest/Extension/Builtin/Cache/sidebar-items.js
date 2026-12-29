@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Candidates","Directories","File_Name","Write"]};

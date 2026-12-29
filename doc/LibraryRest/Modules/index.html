@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Modules: place the node packages a derived set names"><title>LibraryRest::Modules - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Modules</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Modules</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#modules-place-the-node-packages-a-derived-set-names" title="Modules: place the node packages a derived set names">Modules: place the node packages a derived set names</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate Library<wbr>Rest</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">LibraryRest</a></div><h1>Module <span>Modules</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/LibraryRest/Modules.rs.html#1-143">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="modules-place-the-node-packages-a-derived-set-names"><a class="doc-anchor" href="#modules-place-the-node-packages-a-derived-set-names">§</a>Modules: place the node packages a derived set names</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Resolves::Fn(&lt;Name&gt;) -&gt; bool</code>: whether <code>&lt;Name&gt;/package.json</code> exists in a
+<code>node_modules</code> directory on the path from the working directory to the
+filesystem root.</li>
+<li><code>Place::Fn(&lt;Requirements&gt;, &lt;Destination&gt;, &lt;Aliases&gt;) -&gt; anyhow::Result&lt;()&gt;</code>: resolves the dependency closure of range-bearing
+<code>&lt;Requirements&gt;</code> from the workspace <code>node_modules</code>, copies each package
+into <code>&lt;Destination&gt;/&lt;name&gt;</code> (or its alias) and prints the placed, missing
+and failed counts. A declared range is honoured, so a workspace copy that
+does not satisfy the manifest range cannot displace the declared installed
+version.</li>
+<li><code>Place::Scoped(&lt;Requirements&gt;, &lt;Root&gt;, &lt;Aliases&gt;) -&gt; anyhow::Result&lt;()&gt;</code>:
+the same placement for range-bearing <code>(name, range, scope)</code> requirements
+under an extensions root: hoisted packages go to
+<code>&lt;Root&gt;/node_modules/&lt;name&gt;</code>, a package whose declared range the hoisted
+version does not satisfy gets a compatible copy nested in its own
+<code>node_modules/&lt;name&gt;</code>, and a scoped requirement conflicting with the
+hoisted version gets <code>&lt;Root&gt;/&lt;scope&gt;/node_modules/&lt;name&gt;</code>.</li>
+<li>A package that loads the extension API (<code>vscode</code>) from runtime JavaScript,
+and every package that transitively depends on one, is placed inside each
+consuming extension’s own directory even when the hoisted copy satisfies
+its range. This keeps the extension host’s path-based attribution from
+falling back to <code>nullExtensionDescription</code> for <code>vscode-languageclient</code>
+notifications and other shared-library API calls.</li>
+<li><code>MUST</code> follow each package’s <code>dependencies</code> keys into the closure,
+resolving each child from the requiring package’s real directory first
+(nested <code>node_modules</code>, and the virtual-store sibling a pnpm link points
+beside) when that installed version satisfies the child’s declared range,
+then from the workspace <code>node_modules</code> roots and their pnpm <code>.pnpm</code>
+virtual stores by declared range (mechanism: <code>Place::Plan</code>, <code>Catalog::Of</code>
+and <code>ResolveFrom::Fn</code>).</li>
+<li><code>MUST</code> hoist one version per package name and nest a compatible version
+under the requiring package when the hoisted copy does not satisfy its
+declared range, so Node resolves the declared version from that package
+instead of a single incompatible hoisted copy (mechanism: the fixed-point
+nesting pass and <code>Resolve_Placed</code>).</li>
+<li><code>MUST</code> follow <code>optionalDependencies</code> too when they resolve and their
+<code>os</code>/<code>cpu</code>/<code>libc</code> constraints accept the host; an absent or
+platform-incompatible optional dependency is skipped silently, never
+reported missing (mechanism: <code>HostCompatible</code> and the optional queue
+flag). This places the host’s native watcher, CA-cert and proxy helper
+packages that pnpm keeps out of the top-level <code>node_modules</code>.</li>
+<li><code>MUST</code> skip what a placed package never needs at runtime: source maps
+(<code>*.map</code>), type declarations (<code>*.d.ts</code>) of ordinary packages, nested
+<code>node_modules</code> (the closure places every dependency itself, hoisted or
+nested by range), native build intermediates (<code>obj/</code>, <code>obj.target/</code>), and
+platform prebuild directories for every platform other than the build
+host. A TypeScript compiler distribution (<code>typescript</code> or any
+<code>@typescript/*</code> package) keeps its <code>*.d.ts</code> files because language servers
+load <code>lib/lib.*.d.ts</code> as runtime compiler data (mechanism:
+<code>Exclusions::Fn</code>).</li>
+<li><code>MUST</code> honour an alias <code>(package, placed name)</code> for the destination name
+(mechanism: <code>Aliases</code> lookup). When an alias target is a pure re-export
+facade, the real package it re-exports is placed under the alias name so
+consumers reading the distribution’s <code>lib/</code> tree see the real files
+(mechanism: <code>Unwrap_Facade</code>).</li>
+<li><code>MUST</code> check each resolved package’s required <code>peerDependencies</code> against
+what resolves from the package and the workspace roots and warn (never
+refuse or place) for a missing or incompatible required peer; optional
+peers stay silent (mechanism: <code>Peers::Warnings</code>).</li>
+<li><code>MUST</code> check <code>engines.node</code> and <code>engines.npm</code> against the host tool
+versions when they are known and warn on a mismatch, matching npm’s
+<code>EBADENGINE</code> warning rather than refusing placement (mechanism:
+<code>Engines::Declares</code>, <code>Engines::Check</code> and the cached <code>Host_Node</code>/
+<code>Host_Npm</code> lookups).</li>
+<li>Refuses a package that resolves to no installed directory as a silent
+drop: it is recorded in <code>Missing</code> and reported by name (mechanism:
+<code>Let_Some</code> fallback + warning loop).</li>
+<li>Refuses a failed copy as silent: the package is counted in <code>Failed</code> and
+warned (mechanism: <code>match</code> on <code>Artifact::Model::Outcome::Enum</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Does not fail the call on a missing package: it records and reports it,
+then returns <code>Ok(())</code>.</li>
+<li>Does not read a lockfile or install versions: candidates are the installed
+workspace-root links and pnpm virtual-store entries. A declared range no
+installed version satisfies is reported as a warning and the best
+available candidate is still placed.</li>
+<li>Peer checks report required peers but do not add them to the closure or
+install them; optional peers are not checked, and an unparseable range or
+version stays silent.</li>
+<li>Engine checks cover <code>engines.node</code> and <code>engines.npm</code> only, and stay silent
+when the host version cannot be read; <code>libc</code> variants beyond the target
+environment tag and <code>engines.pnpm</code> are not evaluated.</li>
+<li>Does not verify a copied package’s integrity: lockfile <code>integrity</code> values
+hash the downloaded tarball, not the unpacked directory this closure
+copies, so they cannot verify these files without retaining the original
+tarball or a per-file lock manifest.</li>
+</ul>
+<p>Because: two placements need the same closure walk; one implementation
+means one resolution rule, one missing-package report and one copy path.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Alias/index.html" title="mod LibraryRest::Modules::Alias">Alias</a></dt><dd>npm aliases and pure re-export facades.</dd><dt><a class="mod" href="Engines/index.html" title="mod LibraryRest::Modules::Engines">Engines</a></dt><dd>Check a package’s declared <code>engines</code> against the host tool versions.</dd><dt><a class="mod" href="Exclusions/index.html" title="mod LibraryRest::Modules::Exclusions">Exclusions</a></dt><dd>What a placed package never needs at runtime: the declared <code>Prune</code>
+patterns plus the prebuild directories of every platform but the host’s.</dd><dt><a class="mod" href="Host_Platform/index.html" title="mod LibraryRest::Modules::Host_Platform">Host_<wbr>Platform</a></dt><dd>The host platform directory name (<code>darwin-arm64</code>, <code>linux-x64</code>, …).</dd><dt><a class="mod" href="Installed/index.html" title="mod LibraryRest::Modules::Installed">Installed</a></dt><dd>The installed package catalogue over workspace roots and pnpm stores.</dd><dt><a class="mod" href="Manifest/index.html" title="mod LibraryRest::Modules::Manifest">Manifest</a></dt><dd>Read package manifests and their declared dependency edges.</dd><dt><a class="mod" href="Package/index.html" title="mod LibraryRest::Modules::Package">Package</a></dt><dd>One resolved package: its name and the directory it was found in.</dd><dt><a class="mod" href="Peers/index.html" title="mod LibraryRest::Modules::Peers">Peers</a></dt><dd>Check a package’s required peer dependencies.</dd><dt><a class="mod" href="Place/index.html" title="mod LibraryRest::Modules::Place">Place</a></dt><dd>Place every package in the closure of <code>Names</code> into <code>Destination</code>.</dd><dt><a class="mod" href="Platforms/index.html" title="mod LibraryRest::Modules::Platforms">Platforms</a></dt><dd>Platform directory names a prebuilt package can ship (<code>prebuilds/&lt;name&gt;</code>,
+<code>bin/&lt;name&gt;</code>).</dd><dt><a class="mod" href="Prune/index.html" title="mod LibraryRest::Modules::Prune">Prune</a></dt><dd>Path patterns a placed package never needs at runtime, with the reason.</dd><dt><a class="mod" href="ResolveFrom/index.html" title="mod LibraryRest::Modules::ResolveFrom">Resolve<wbr>From</a></dt><dd>Resolve a dependency from the requiring package’s real directory.</dd><dt><a class="mod" href="Resolves/index.html" title="mod LibraryRest::Modules::Resolves">Resolves</a></dt><dd>Whether a package resolves from the workspace <code>node_modules</code>.</dd><dt><a class="mod" href="Roots/index.html" title="mod LibraryRest::Modules::Roots">Roots</a></dt><dd>The <code>node_modules</code> directories on the path from the working directory to
+the filesystem root that exist.</dd><dt><a class="mod" href="Semver/index.html" title="mod LibraryRest::Modules::Semver">Semver</a></dt><dd>npm-style version ranges used by the engine and peer checks.</dd></dl></section></div></main></body></html>

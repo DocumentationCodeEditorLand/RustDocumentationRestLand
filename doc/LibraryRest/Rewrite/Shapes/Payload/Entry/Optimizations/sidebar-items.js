@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Interactivity","Lazy_Paint","Paint_Prime","Telemetry_Off"]};

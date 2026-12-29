@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Registry","Scanner","Search","Service"]};

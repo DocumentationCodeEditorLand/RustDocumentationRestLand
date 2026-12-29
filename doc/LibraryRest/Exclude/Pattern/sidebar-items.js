@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Anchored","EntryMatch","Matches","PathMatch","Segment","Segments"]};

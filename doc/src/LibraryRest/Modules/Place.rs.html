@@ -1,0 +1,1272 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `Element\Rest\Configuration\Source\Modules\Place.rs`."><title>Place.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">LibraryRest\Modules/</div>Place.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-4"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! # Modules::Place: place every package in the closure of the requirements
+<a href=#2 id=2 data-nosnippet>2</a>//!
+<a href=#3 id=3 data-nosnippet>3</a>//! ## Contract
+<a href=#4 id=4 data-nosnippet>4</a>//!
+<a href=#5 id=5 data-nosnippet>5</a>//! - `Fn(&lt;Names&gt;, &lt;Destination&gt;, &lt;Aliases&gt;)`: place the closure of
+<a href=#6 id=6 data-nosnippet>6</a>//!   unconstrained (`*`) requirements into the `node_modules` directory
+<a href=#7 id=7 data-nosnippet>7</a>//!   `&lt;Destination&gt;`.
+<a href=#8 id=8 data-nosnippet>8</a>//! - `Scoped(&lt;Requirements&gt;, &lt;Root&gt;, &lt;Aliases&gt;)`: place the closure of
+<a href=#9 id=9 data-nosnippet>9</a>//!   range-bearing requirements under `&lt;Root&gt;` (the directory that contains
+<a href=#10 id=10 data-nosnippet>10</a>//!   `node_modules` and each scoped extension directory).
+<a href=#11 id=11 data-nosnippet>11</a>//! - `MUST` resolve every edge against the range declared by its requiring
+<a href=#12 id=12 data-nosnippet>12</a>//!   manifest: a package is chosen only when its installed version satisfies
+<a href=#13 id=13 data-nosnippet>13</a>//!   that range; a pnpm virtual-store sibling that does not satisfy the range
+<a href=#14 id=14 data-nosnippet>14</a>//!   is not accepted merely because it is the first one found (mechanism:
+<a href=#15 id=15 data-nosnippet>15</a>//!   `Semver::Satisfies`, `Catalog::Of` and `Choose`).
+<a href=#16 id=16 data-nosnippet>16</a>//! - `MUST` keep one hoisted copy per package name at `&lt;Root&gt;/node_modules` (or
+<a href=#17 id=17 data-nosnippet>17</a>//!   `&lt;Destination&gt;` for `Fn`) and place a compatible alternative in the
+<a href=#18 id=18 data-nosnippet>18</a>//!   requiring package's own `node_modules/&lt;name&gt;` whenever the hoisted copy
+<a href=#19 id=19 data-nosnippet>19</a>//!   does not satisfy the requiring manifest's range, so Node resolves the
+<a href=#20 id=20 data-nosnippet>20</a>//!   declared version from that package (mechanism: the fixed-point nesting
+<a href=#21 id=21 data-nosnippet>21</a>//!   pass over `Placements` and `Resolve_Placed`).
+<a href=#22 id=22 data-nosnippet>22</a>//! - `MUST` hoist the version that satisfies the most top-level requirements
+<a href=#23 id=23 data-nosnippet>23</a>//!   (shared unscoped requirements first, then scoped extension requirements,
+<a href=#24 id=24 data-nosnippet>24</a>//!   then all transitive demands); ties prefer the workspace-root installed
+<a href=#25 id=25 data-nosnippet>25</a>//!   version and then the higher version (mechanism: `Better` and
+<a href=#26 id=26 data-nosnippet>26</a>//!   `Version_Order`).
+<a href=#27 id=27 data-nosnippet>27</a>//! - `MUST` give a scoped requirement whose range the hoisted version does not
+<a href=#28 id=28 data-nosnippet>28</a>//!   satisfy its own copy under `&lt;Root&gt;/&lt;scope&gt;/node_modules/&lt;name&gt;`, so a
+<a href=#29 id=29 data-nosnippet>29</a>//!   built-in extension can carry a version conflicting with another built-in
+<a href=#30 id=30 data-nosnippet>30</a>//!   (mechanism: the scoped placement pass).
+<a href=#31 id=31 data-nosnippet>31</a>//! - `MUST` place every package that loads the extension API (`vscode`) from
+<a href=#32 id=32 data-nosnippet>32</a>//!   runtime JavaScript, detected by the shared OXC
+<a href=#33 id=33 data-nosnippet>33</a>//!   `Syntactic::TypeScript::Rewrite::Import_Specifier::Fn` walk (static
+<a href=#34 id=34 data-nosnippet>34</a>//!   imports/exports, literal dynamic `import()` and literal `require()`), and
+<a href=#35 id=35 data-nosnippet>35</a>//!   every package that transitively depends on one, inside each consuming
+<a href=#36 id=36 data-nosnippet>36</a>//!   extension's own directory (`&lt;Root&gt;/&lt;scope&gt;/node_modules/...`), even when
+<a href=#37 id=37 data-nosnippet>37</a>//!   the hoisted copy would satisfy the declared range. The extension host
+<a href=#38 id=38 data-nosnippet>38</a>//!   attributes `vscode` imports to an extension by the requiring file's path;
+<a href=#39 id=39 data-nosnippet>39</a>//!   a shared `extensions/node_modules` copy falls back to
+<a href=#40 id=40 data-nosnippet>40</a>//!   `nullExtensionDescription`, which makes every notification from e.g.
+<a href=#41 id=41 data-nosnippet>41</a>//!   `vscode-languageclient` show "Null Extension Description" (mechanism:
+<a href=#42 id=42 data-nosnippet>42</a>//!   `Requires_VSCode` and `Loads_VSCode`).
+<a href=#43 id=43 data-nosnippet>43</a>//! - `MUST` prefer an exact version pin (`0.0.2-205`) over another version with
+<a href=#44 id=44 data-nosnippet>44</a>//!   the same numeric core when the suffix differs (mechanism: `Exact`).
+<a href=#45 id=45 data-nosnippet>45</a>//! - `MUST` follow `dependencies` and `optionalDependencies`; an optional
+<a href=#46 id=46 data-nosnippet>46</a>//!   dependency that is absent or rejects the host through `os`/`cpu`/`libc` is
+<a href=#47 id=47 data-nosnippet>47</a>//!   skipped silently, while a required one that cannot be resolved is reported
+<a href=#48 id=48 data-nosnippet>48</a>//!   in `Missing` (mechanism: `HostCompatible` and the optional flag on the
+<a href=#49 id=49 data-nosnippet>49</a>//!   queue).
+<a href=#50 id=50 data-nosnippet>50</a>//! - `MUST` check `engines` and required peer dependencies and report a
+<a href=#51 id=51 data-nosnippet>51</a>//!   mismatch as a warning, and report every requirement whose declared range
+<a href=#52 id=52 data-nosnippet>52</a>//!   no installed version satisfies, while still placing the best candidate so
+<a href=#53 id=53 data-nosnippet>53</a>//!   the rest of the tree resolves (mechanism: `Warnings`).
+<a href=#54 id=54 data-nosnippet>54</a>//! - `MUST` honour an alias `(package, placed name)` for the hoisted
+<a href=#55 id=55 data-nosnippet>55</a>//!   destination name (mechanism: `Aliases` lookup). An alias target that is a
+<a href=#56 id=56 data-nosnippet>56</a>//!   pure re-export facade (its main module only re-exports its single
+<a href=#57 id=57 data-nosnippet>57</a>//!   npm-aliased dependency) is replaced by that real dependency, so the alias
+<a href=#58 id=58 data-nosnippet>58</a>//!   name receives the real distribution's files, including the TypeScript
+<a href=#59 id=59 data-nosnippet>59</a>//!   compiler `lib/` tree language servers read at runtime (mechanism:
+<a href=#60 id=60 data-nosnippet>60</a>//!   `Unwrap_Facade`).
+<a href=#61 id=61 data-nosnippet>61</a>//! - `MUST` exclude per placed package: ordinary packages drop `*.d.ts` as
+<a href=#62 id=62 data-nosnippet>62</a>//!   compile-time-only, while a TypeScript compiler distribution (`typescript`
+<a href=#63 id=63 data-nosnippet>63</a>//!   or any `@typescript/*` package) keeps its `*.d.ts` library files
+<a href=#64 id=64 data-nosnippet>64</a>//!   (mechanism: `Exclusions::Fn` with the package's manifest name).
+<a href=#65 id=65 data-nosnippet>65</a>//!
+<a href=#66 id=66 data-nosnippet>66</a>//! ## Limits
+<a href=#67 id=67 data-nosnippet>67</a>//!
+<a href=#68 id=68 data-nosnippet>68</a>//! - Does not fail the call on a missing package: it records and reports it,
+<a href=#69 id=69 data-nosnippet>69</a>//!   then returns `Ok(())`.
+<a href=#70 id=70 data-nosnippet>70</a>//! - Candidate versions come from the workspace `node_modules` roots and their
+<a href=#71 id=71 data-nosnippet>71</a>//!   pnpm `.pnpm` virtual stores; a compatible version that is not installed
+<a href=#72 id=72 data-nosnippet>72</a>//!   cannot be placed and is reported instead.
+<a href=#73 id=73 data-nosnippet>73</a>//! - Does not read a lockfile; the installed manifests are the source of
+<a href=#74 id=74 data-nosnippet>74</a>//!   versions and ranges. Prerelease suffixes are ignored by `Semver` for range
+<a href=#75 id=75 data-nosnippet>75</a>//!   matching and only used for candidate ordering and exact pins.
+<a href=#76 id=76 data-nosnippet>76</a>//! - Peer checks report required peers but do not add them to the closure;
+<a href=#77 id=77 data-nosnippet>77</a>//!   engine checks cover `engines.node` and `engines.npm` only.
+<a href=#78 id=78 data-nosnippet>78</a>
+<a href=#79 id=79 data-nosnippet>79</a>/// One top-level runtime package requirement.
+<a href=#80 id=80 data-nosnippet>80</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#81 id=81 data-nosnippet>81</a></span><span class="kw">pub struct </span>Requirement {
+<a href=#82 id=82 data-nosnippet>82</a>	<span class="doccomment">/// The package name as the requiring extension or caller spells it.
+<a href=#83 id=83 data-nosnippet>83</a>	</span><span class="kw">pub </span>Name:String,
+<a href=#84 id=84 data-nosnippet>84</a>
+<a href=#85 id=85 data-nosnippet>85</a>	<span class="doccomment">/// The declared npm-style version range (`*` when unconstrained).
+<a href=#86 id=86 data-nosnippet>86</a>	</span><span class="kw">pub </span>Range:String,
+<a href=#87 id=87 data-nosnippet>87</a>
+<a href=#88 id=88 data-nosnippet>88</a>	<span class="doccomment">/// The extension directory under the extensions root the requirement
+<a href=#89 id=89 data-nosnippet>89</a>	/// belongs to when a conflicting version must be nested in that
+<a href=#90 id=90 data-nosnippet>90</a>	/// extension's own `node_modules`. `None` for shared requirements every
+<a href=#91 id=91 data-nosnippet>91</a>	/// extension resolves from the hoisted tree.
+<a href=#92 id=92 data-nosnippet>92</a>	</span><span class="kw">pub </span>Scope:<span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#93 id=93 data-nosnippet>93</a>}
+<a href=#94 id=94 data-nosnippet>94</a>
+<a href=#95 id=95 data-nosnippet>95</a><span class="doccomment">/// One resolved package copy to publish.
+<a href=#96 id=96 data-nosnippet>96</a></span><span class="attr">#[derive(Clone, Debug)]
+<a href=#97 id=97 data-nosnippet>97</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct </span>Placement {
+<a href=#98 id=98 data-nosnippet>98</a>	<span class="doccomment">/// Absolute directory the package is copied to.
+<a href=#99 id=99 data-nosnippet>99</a>	</span><span class="kw">pub</span>(<span class="kw">crate</span>) Target:PathBuf,
+<a href=#100 id=100 data-nosnippet>100</a>
+<a href=#101 id=101 data-nosnippet>101</a>	<span class="doccomment">/// The installed package directory the files are copied from.
+<a href=#102 id=102 data-nosnippet>102</a>	</span><span class="kw">pub</span>(<span class="kw">crate</span>) Directory:PathBuf,
+<a href=#103 id=103 data-nosnippet>103</a>
+<a href=#104 id=104 data-nosnippet>104</a>	<span class="doccomment">/// The package name the placement was resolved under.
+<a href=#105 id=105 data-nosnippet>105</a>	</span><span class="kw">pub</span>(<span class="kw">crate</span>) Name:String,
+<a href=#106 id=106 data-nosnippet>106</a>
+<a href=#107 id=107 data-nosnippet>107</a>	<span class="doccomment">/// The installed package's own manifest `name` (the real distribution,
+<a href=#108 id=108 data-nosnippet>108</a>	/// even when placed under an alias or unwrapped from a re-export facade).
+<a href=#109 id=109 data-nosnippet>109</a>	</span><span class="kw">pub</span>(<span class="kw">crate</span>) Package:String,
+<a href=#110 id=110 data-nosnippet>110</a>
+<a href=#111 id=111 data-nosnippet>111</a>	<span class="doccomment">/// The installed version declared by the package manifest, when any.
+<a href=#112 id=112 data-nosnippet>112</a>	</span><span class="kw">pub</span>(<span class="kw">crate</span>) Version:<span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#113 id=113 data-nosnippet>113</a>}
+<a href=#114 id=114 data-nosnippet>114</a>
+<a href=#115 id=115 data-nosnippet>115</a><span class="doccomment">/// The resolved closure: every copy to publish, the required packages that
+<a href=#116 id=116 data-nosnippet>116</a>/// could not be resolved and the warnings to report.
+<a href=#117 id=117 data-nosnippet>117</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct </span>Resolved {
+<a href=#118 id=118 data-nosnippet>118</a>	<span class="kw">pub</span>(<span class="kw">crate</span>) Packages:Vec&lt;Placement&gt;,
+<a href=#119 id=119 data-nosnippet>119</a>
+<a href=#120 id=120 data-nosnippet>120</a>	<span class="kw">pub</span>(<span class="kw">crate</span>) Missing:Vec&lt;String&gt;,
+<a href=#121 id=121 data-nosnippet>121</a>
+<a href=#122 id=122 data-nosnippet>122</a>	<span class="kw">pub</span>(<span class="kw">crate</span>) Warnings:Vec&lt;String&gt;,
+<a href=#123 id=123 data-nosnippet>123</a>
+<a href=#124 id=124 data-nosnippet>124</a>	<span class="doccomment">/// Whether two packages claimed the same destination path.
+<a href=#125 id=125 data-nosnippet>125</a>	</span><span class="kw">pub</span>(<span class="kw">crate</span>) Ambiguous:bool,
+<a href=#126 id=126 data-nosnippet>126</a>}
+<a href=#127 id=127 data-nosnippet>127</a>
+<a href=#128 id=128 data-nosnippet>128</a><span class="doccomment">/// Place every package in the closure of range-bearing `Requirements` into
+<a href=#129 id=129 data-nosnippet>129</a>/// `Destination`, hoisting the installed version that satisfies the declared
+<a href=#130 id=130 data-nosnippet>130</a>/// range of each top-level requirement. `Destination` is the `node_modules`
+<a href=#131 id=131 data-nosnippet>131</a>/// directory itself.
+<a href=#132 id=132 data-nosnippet>132</a></span><span class="kw">pub fn </span>Fn(
+<a href=#133 id=133 data-nosnippet>133</a>	Requirements:<span class="kw-2">&amp;</span>[Requirement],
+<a href=#134 id=134 data-nosnippet>134</a>
+<a href=#135 id=135 data-nosnippet>135</a>	Destination:<span class="kw-2">&amp;</span>Path,
+<a href=#136 id=136 data-nosnippet>136</a>
+<a href=#137 id=137 data-nosnippet>137</a>	Aliases:<span class="kw-2">&amp;</span>[(String, String)],
+<a href=#138 id=138 data-nosnippet>138</a>) -&gt; anyhow::Result&lt;()&gt; {
+<a href=#139 id=139 data-nosnippet>139</a>	<span class="kw">let </span>Resolved = Plan(Requirements, Destination, <span class="prelude-val">None</span>, Aliases);
+<a href=#140 id=140 data-nosnippet>140</a>
+<a href=#141 id=141 data-nosnippet>141</a>	Publish(Resolved, Destination)
+<a href=#142 id=142 data-nosnippet>142</a>}
+<a href=#143 id=143 data-nosnippet>143</a>
+<a href=#144 id=144 data-nosnippet>144</a><span class="doccomment">/// Place the closure of range-bearing requirements under `Root`, the
+<a href=#145 id=145 data-nosnippet>145</a>/// directory that contains `node_modules` and each scoped extension directory
+<a href=#146 id=146 data-nosnippet>146</a>/// (`&lt;Target&gt;/extensions` for the built-ins). A requirement with a `Scope`
+<a href=#147 id=147 data-nosnippet>147</a>/// may get its own compatible copy under `&lt;Root&gt;/&lt;scope&gt;/node_modules` when
+<a href=#148 id=148 data-nosnippet>148</a>/// the hoisted version does not satisfy the extension's declared range.
+<a href=#149 id=149 data-nosnippet>149</a></span><span class="kw">pub fn </span>Scoped(
+<a href=#150 id=150 data-nosnippet>150</a>	Requirements:<span class="kw-2">&amp;</span>[Requirement],
+<a href=#151 id=151 data-nosnippet>151</a>
+<a href=#152 id=152 data-nosnippet>152</a>	Root:<span class="kw-2">&amp;</span>Path,
+<a href=#153 id=153 data-nosnippet>153</a>
+<a href=#154 id=154 data-nosnippet>154</a>	Aliases:<span class="kw-2">&amp;</span>[(String, String)],
+<a href=#155 id=155 data-nosnippet>155</a>) -&gt; anyhow::Result&lt;()&gt; {
+<a href=#156 id=156 data-nosnippet>156</a>	<span class="kw">let </span>Destination = Root.join(<span class="string">"node_modules"</span>);
+<a href=#157 id=157 data-nosnippet>157</a>
+<a href=#158 id=158 data-nosnippet>158</a>	Publish(Plan(Requirements, <span class="kw-2">&amp;</span>Destination, <span class="prelude-val">Some</span>(Root), Aliases), <span class="kw-2">&amp;</span>Destination)
+<a href=#159 id=159 data-nosnippet>159</a>}
+<a href=#160 id=160 data-nosnippet>160</a>
+<a href=#161 id=161 data-nosnippet>161</a><span class="doccomment">/// Resolve the closure and publish every copy. Warnings, missing packages and
+<a href=#162 id=162 data-nosnippet>162</a>/// the summary are printed here; `Destination` is the `node_modules`
+<a href=#163 id=163 data-nosnippet>163</a>/// directory shown in the summary.
+<a href=#164 id=164 data-nosnippet>164</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>Publish(
+<a href=#165 id=165 data-nosnippet>165</a>	Resolved:Resolved,
+<a href=#166 id=166 data-nosnippet>166</a>
+<a href=#167 id=167 data-nosnippet>167</a>	Destination:<span class="kw-2">&amp;</span>Path,
+<a href=#168 id=168 data-nosnippet>168</a>) -&gt; anyhow::Result&lt;()&gt; {
+<a href=#169 id=169 data-nosnippet>169</a>	<span class="kw">for </span>Warning <span class="kw">in </span><span class="kw-2">&amp;</span>Resolved.Warnings {
+<a href=#170 id=170 data-nosnippet>170</a>		<span class="macro">println!</span>(<span class="string">"modules\twarn: {Warning}"</span>);
+<a href=#171 id=171 data-nosnippet>171</a>	}
+<a href=#172 id=172 data-nosnippet>172</a>
+<a href=#173 id=173 data-nosnippet>173</a>	<span class="kw">let </span><span class="kw-2">mut </span>Placed = <span class="number">0usize</span>;
+<a href=#174 id=174 data-nosnippet>174</a>
+<a href=#175 id=175 data-nosnippet>175</a>	<span class="kw">let </span><span class="kw-2">mut </span>Failed = <span class="number">0usize</span>;
+<a href=#176 id=176 data-nosnippet>176</a>
+<a href=#177 id=177 data-nosnippet>177</a>	<span class="kw">for </span>Each <span class="kw">in </span><span class="kw-2">&amp;</span>Resolved.Packages {
+<a href=#178 id=178 data-nosnippet>178</a>		<span class="kw">match </span><span class="kw">crate</span>::Artifact::Operation::Fn::Fn(std::slice::from_ref(
+<a href=#179 id=179 data-nosnippet>179</a>			<span class="kw-2">&amp;</span><span class="kw">crate</span>::Artifact::Model::Candidate::Struct {
+<a href=#180 id=180 data-nosnippet>180</a>				Exclude:Exclusions(<span class="kw-2">&amp;</span>Each.Package),
+<a href=#181 id=181 data-nosnippet>181</a>
+<a href=#182 id=182 data-nosnippet>182</a>				Force:<span class="bool-val">true</span>,
+<a href=#183 id=183 data-nosnippet>183</a>
+<a href=#184 id=184 data-nosnippet>184</a>				From:<span class="macro">R!</span>(Each.Directory |&gt; Lossy),
+<a href=#185 id=185 data-nosnippet>185</a>
+<a href=#186 id=186 data-nosnippet>186</a>				Recursive:<span class="bool-val">true</span>,
+<a href=#187 id=187 data-nosnippet>187</a>
+<a href=#188 id=188 data-nosnippet>188</a>				To:<span class="macro">R!</span>(Each.Target |&gt; Lossy),
+<a href=#189 id=189 data-nosnippet>189</a>			},
+<a href=#190 id=190 data-nosnippet>190</a>		)) {
+<a href=#191 id=191 data-nosnippet>191</a>			<span class="kw">crate</span>::Artifact::Model::Outcome::Enum::Published(<span class="kw">_</span>)
+<a href=#192 id=192 data-nosnippet>192</a>			| <span class="kw">crate</span>::Artifact::Model::Outcome::Enum::Unchanged(<span class="kw">_</span>) =&gt; {
+<a href=#193 id=193 data-nosnippet>193</a>				Placed += <span class="number">1</span>;
+<a href=#194 id=194 data-nosnippet>194</a>			},
+<a href=#195 id=195 data-nosnippet>195</a>
+<a href=#196 id=196 data-nosnippet>196</a>			<span class="kw">crate</span>::Artifact::Model::Outcome::Enum::Missing
+<a href=#197 id=197 data-nosnippet>197</a>			| <span class="kw">crate</span>::Artifact::Model::Outcome::Enum::Conflict(<span class="kw">_</span>)
+<a href=#198 id=198 data-nosnippet>198</a>			| <span class="kw">crate</span>::Artifact::Model::Outcome::Enum::Refused(<span class="kw">_</span>) =&gt; {
+<a href=#199 id=199 data-nosnippet>199</a>				Failed += <span class="number">1</span>;
+<a href=#200 id=200 data-nosnippet>200</a>
+<a href=#201 id=201 data-nosnippet>201</a>				<span class="macro">println!</span>(
+<a href=#202 id=202 data-nosnippet>202</a>					<span class="string">"modules\twarn: package {} did not place at {}"</span>,
+<a href=#203 id=203 data-nosnippet>203</a>					Each.Name,
+<a href=#204 id=204 data-nosnippet>204</a>					Each.Target.display()
+<a href=#205 id=205 data-nosnippet>205</a>				);
+<a href=#206 id=206 data-nosnippet>206</a>			},
+<a href=#207 id=207 data-nosnippet>207</a>		}
+<a href=#208 id=208 data-nosnippet>208</a>	}
+<a href=#209 id=209 data-nosnippet>209</a>
+<a href=#210 id=210 data-nosnippet>210</a>	<span class="kw">for </span>Name <span class="kw">in </span><span class="kw-2">&amp;</span>Resolved.Missing {
+<a href=#211 id=211 data-nosnippet>211</a>		<span class="macro">println!</span>(
+<a href=#212 id=212 data-nosnippet>212</a>			<span class="string">"modules\twarn: dependency {Name} is not installed in the \
+<a href=#213 id=213 data-nosnippet>213</a>			 workspace node_modules"
+<a href=#214 id=214 data-nosnippet>214</a>		</span>);
+<a href=#215 id=215 data-nosnippet>215</a>	}
+<a href=#216 id=216 data-nosnippet>216</a>
+<a href=#217 id=217 data-nosnippet>217</a>	<span class="macro">println!</span>(
+<a href=#218 id=218 data-nosnippet>218</a>		<span class="string">"modules\t{} package(s) placed at {}, {} missing, {} failed"</span>,
+<a href=#219 id=219 data-nosnippet>219</a>		Placed,
+<a href=#220 id=220 data-nosnippet>220</a>		Destination.display(),
+<a href=#221 id=221 data-nosnippet>221</a>		Resolved.Missing.len(),
+<a href=#222 id=222 data-nosnippet>222</a>		Failed
+<a href=#223 id=223 data-nosnippet>223</a>	);
+<a href=#224 id=224 data-nosnippet>224</a>
+<a href=#225 id=225 data-nosnippet>225</a>	<span class="prelude-val">Ok</span>(())
+<a href=#226 id=226 data-nosnippet>226</a>}
+<a href=#227 id=227 data-nosnippet>227</a>
+<a href=#228 id=228 data-nosnippet>228</a><span class="doccomment">/// One package instance in the dependency graph.
+<a href=#229 id=229 data-nosnippet>229</a></span><span class="kw">struct </span>Node {
+<a href=#230 id=230 data-nosnippet>230</a>	<span class="doccomment">/// The name the instance was first requested under.
+<a href=#231 id=231 data-nosnippet>231</a>	</span>Name:String,
+<a href=#232 id=232 data-nosnippet>232</a>
+<a href=#233 id=233 data-nosnippet>233</a>	<span class="doccomment">/// The installed package's own manifest `name`.
+<a href=#234 id=234 data-nosnippet>234</a>	</span>Package:String,
+<a href=#235 id=235 data-nosnippet>235</a>
+<a href=#236 id=236 data-nosnippet>236</a>	Directory:PathBuf,
+<a href=#237 id=237 data-nosnippet>237</a>
+<a href=#238 id=238 data-nosnippet>238</a>	RealDirectory:PathBuf,
+<a href=#239 id=239 data-nosnippet>239</a>
+<a href=#240 id=240 data-nosnippet>240</a>	Version:<span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#241 id=241 data-nosnippet>241</a>
+<a href=#242 id=242 data-nosnippet>242</a>	Root:bool,
+<a href=#243 id=243 data-nosnippet>243</a>
+<a href=#244 id=244 data-nosnippet>244</a>	<span class="doccomment">/// The manifest's declared runtime dependencies, deduplicated by name.
+<a href=#245 id=245 data-nosnippet>245</a>	</span>Dependencies:Vec&lt;Edge&gt;,
+<a href=#246 id=246 data-nosnippet>246</a>}
+<a href=#247 id=247 data-nosnippet>247</a>
+<a href=#248 id=248 data-nosnippet>248</a><span class="doccomment">/// One dependency declaration of a package manifest (shared manifest reader).
+<a href=#249 id=249 data-nosnippet>249</a></span><span class="kw">type </span>Edge = <span class="kw">crate</span>::Modules::Manifest::Declared;
+<a href=#250 id=250 data-nosnippet>250</a>
+<a href=#251 id=251 data-nosnippet>251</a><span class="doccomment">/// One resolved requirement edge: a top-level requirement (`Parent` is
+<a href=#252 id=252 data-nosnippet>252</a>/// `None`, possibly scoped) or a dependency of a package instance.
+<a href=#253 id=253 data-nosnippet>253</a></span><span class="kw">struct </span>Demand {
+<a href=#254 id=254 data-nosnippet>254</a>	Parent:<span class="prelude-ty">Option</span>&lt;usize&gt;,
+<a href=#255 id=255 data-nosnippet>255</a>
+<a href=#256 id=256 data-nosnippet>256</a>	Scope:<span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#257 id=257 data-nosnippet>257</a>
+<a href=#258 id=258 data-nosnippet>258</a>	Child:usize,
+<a href=#259 id=259 data-nosnippet>259</a>
+<a href=#260 id=260 data-nosnippet>260</a>	Name:String,
+<a href=#261 id=261 data-nosnippet>261</a>
+<a href=#262 id=262 data-nosnippet>262</a>	Range:String,
+<a href=#263 id=263 data-nosnippet>263</a>}
+<a href=#264 id=264 data-nosnippet>264</a>
+<a href=#265 id=265 data-nosnippet>265</a><span class="doccomment">/// Resolve the dependency closure of `Requirements` for the destination
+<a href=#266 id=266 data-nosnippet>266</a>/// `NodeModules` and, when `Scope_Root` is present, its scoped extension
+<a href=#267 id=267 data-nosnippet>267</a>/// copies. Pure resolution: prints nothing and writes nothing.
+<a href=#268 id=268 data-nosnippet>268</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>Plan(
+<a href=#269 id=269 data-nosnippet>269</a>	Requirements:<span class="kw-2">&amp;</span>[Requirement],
+<a href=#270 id=270 data-nosnippet>270</a>
+<a href=#271 id=271 data-nosnippet>271</a>	NodeModules:<span class="kw-2">&amp;</span>Path,
+<a href=#272 id=272 data-nosnippet>272</a>
+<a href=#273 id=273 data-nosnippet>273</a>	Scope_Root:<span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>Path&gt;,
+<a href=#274 id=274 data-nosnippet>274</a>
+<a href=#275 id=275 data-nosnippet>275</a>	Aliases:<span class="kw-2">&amp;</span>[(String, String)],
+<a href=#276 id=276 data-nosnippet>276</a>) -&gt; Resolved {
+<a href=#277 id=277 data-nosnippet>277</a>	<span class="kw">let </span>Roots = Roots();
+<a href=#278 id=278 data-nosnippet>278</a>
+<a href=#279 id=279 data-nosnippet>279</a>	<span class="kw">let </span><span class="kw-2">mut </span>Catalog = Catalog::New(Roots.clone());
+<a href=#280 id=280 data-nosnippet>280</a>
+<a href=#281 id=281 data-nosnippet>281</a>	<span class="kw">let </span><span class="kw-2">mut </span>Nodes:Vec&lt;Node&gt; = Vec::new();
+<a href=#282 id=282 data-nosnippet>282</a>
+<a href=#283 id=283 data-nosnippet>283</a>	<span class="kw">let </span><span class="kw-2">mut </span>Demands:Vec&lt;Demand&gt; = Vec::new();
+<a href=#284 id=284 data-nosnippet>284</a>
+<a href=#285 id=285 data-nosnippet>285</a>	<span class="kw">let </span><span class="kw-2">mut </span>Missing:Vec&lt;String&gt; = Vec::new();
+<a href=#286 id=286 data-nosnippet>286</a>
+<a href=#287 id=287 data-nosnippet>287</a>	<span class="kw">let </span><span class="kw-2">mut </span>Warnings:Vec&lt;String&gt; = Vec::new();
+<a href=#288 id=288 data-nosnippet>288</a>
+<a href=#289 id=289 data-nosnippet>289</a>	<span class="kw">let </span><span class="kw-2">mut </span>Pending:Vec&lt;usize&gt; = Vec::new();
+<a href=#290 id=290 data-nosnippet>290</a>
+<a href=#291 id=291 data-nosnippet>291</a>	<span class="comment">// Host tool versions are looked up at most once per placement, and only
+<a href=#292 id=292 data-nosnippet>292</a>	// when a resolved package actually declares an engine constraint.
+<a href=#293 id=293 data-nosnippet>293</a>	</span><span class="kw">let </span><span class="kw-2">mut </span>Node_Version:<span class="prelude-ty">Option</span>&lt;<span class="prelude-ty">Option</span>&lt;String&gt;&gt; = <span class="prelude-val">None</span>;
+<a href=#294 id=294 data-nosnippet>294</a>
+<a href=#295 id=295 data-nosnippet>295</a>	<span class="kw">let </span><span class="kw-2">mut </span>Npm_Version:<span class="prelude-ty">Option</span>&lt;<span class="prelude-ty">Option</span>&lt;String&gt;&gt; = <span class="prelude-val">None</span>;
+<a href=#296 id=296 data-nosnippet>296</a>
+<a href=#297 id=297 data-nosnippet>297</a>	<span class="kw">for </span>Requirement <span class="kw">in </span>Requirements {
+<a href=#298 id=298 data-nosnippet>298</a>		<span class="kw">let </span>Range = Semver::Normalize_Range(<span class="kw-2">&amp;</span>Requirement.Range);
+<a href=#299 id=299 data-nosnippet>299</a>
+<a href=#300 id=300 data-nosnippet>300</a>		<span class="kw">let </span>Scope = <span class="kw">match </span>(Scope_Root.is_some(), Requirement.Scope.as_deref()) {
+<a href=#301 id=301 data-nosnippet>301</a>			(<span class="bool-val">true</span>, <span class="prelude-val">Some</span>(Scope)) <span class="kw">if </span>Safe_Scope(Scope) =&gt; <span class="prelude-val">Some</span>(Scope.to_string()),
+<a href=#302 id=302 data-nosnippet>302</a>
+<a href=#303 id=303 data-nosnippet>303</a>			<span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#304 id=304 data-nosnippet>304</a>		};
+<a href=#305 id=305 data-nosnippet>305</a>
+<a href=#306 id=306 data-nosnippet>306</a>		<span class="kw">if </span>Demands.iter().any(|Each| {
+<a href=#307 id=307 data-nosnippet>307</a>			Each.Parent.is_none()
+<a href=#308 id=308 data-nosnippet>308</a>				&amp;&amp; Each.Name == Requirement.Name
+<a href=#309 id=309 data-nosnippet>309</a>				&amp;&amp; Each.Range == Range
+<a href=#310 id=310 data-nosnippet>310</a>				&amp;&amp; Each.Scope == Scope
+<a href=#311 id=311 data-nosnippet>311</a>		}) {
+<a href=#312 id=312 data-nosnippet>312</a>			<span class="kw">continue</span>;
+<a href=#313 id=313 data-nosnippet>313</a>		}
+<a href=#314 id=314 data-nosnippet>314</a>
+<a href=#315 id=315 data-nosnippet>315</a>		<span class="kw">match </span>Choose(<span class="kw-2">&amp;</span>Requirement.Name, <span class="kw-2">&amp;</span>Range, <span class="prelude-val">None</span>, <span class="kw-2">&amp;mut </span>Catalog) {
+<a href=#316 id=316 data-nosnippet>316</a>			<span class="prelude-val">Some</span>(Candidate) =&gt; {
+<a href=#317 id=317 data-nosnippet>317</a>				<span class="comment">// An alias target may be a pure re-export facade (for example
+<a href=#318 id=318 data-nosnippet>318</a>				// `@typescript/typescript6` forwards to `@typescript/old`, the
+<a href=#319 id=319 data-nosnippet>319</a>				// real `typescript@6` distribution). Place the real package
+<a href=#320 id=320 data-nosnippet>320</a>				// under the alias name so consumers that resolve
+<a href=#321 id=321 data-nosnippet>321</a>				// `node_modules/typescript/lib/...` as data see the compiler's
+<a href=#322 id=322 data-nosnippet>322</a>				// actual `lib/` tree.
+<a href=#323 id=323 data-nosnippet>323</a>				</span><span class="kw">let </span>Candidate = <span class="kw">match </span>Aliases
+<a href=#324 id=324 data-nosnippet>324</a>					.iter()
+<a href=#325 id=325 data-nosnippet>325</a>					.any(|(Package, <span class="kw">_</span>)| Package == <span class="kw-2">&amp;</span>Requirement.Name)
+<a href=#326 id=326 data-nosnippet>326</a>				{
+<a href=#327 id=327 data-nosnippet>327</a>					<span class="bool-val">true </span>=&gt; {
+<a href=#328 id=328 data-nosnippet>328</a>						<span class="kw">super</span>::Alias::Unwrap(<span class="kw-2">&amp;</span>Candidate).unwrap_or(Candidate)
+<a href=#329 id=329 data-nosnippet>329</a>					},
+<a href=#330 id=330 data-nosnippet>330</a>
+<a href=#331 id=331 data-nosnippet>331</a>					<span class="bool-val">false </span>=&gt; Candidate,
+<a href=#332 id=332 data-nosnippet>332</a>				};
+<a href=#333 id=333 data-nosnippet>333</a>
+<a href=#334 id=334 data-nosnippet>334</a>				Demands.push(Demand {
+<a href=#335 id=335 data-nosnippet>335</a>					Parent:<span class="prelude-val">None</span>,
+<a href=#336 id=336 data-nosnippet>336</a>
+<a href=#337 id=337 data-nosnippet>337</a>					Scope,
+<a href=#338 id=338 data-nosnippet>338</a>
+<a href=#339 id=339 data-nosnippet>339</a>					Child:Intern(
+<a href=#340 id=340 data-nosnippet>340</a>						Candidate,
+<a href=#341 id=341 data-nosnippet>341</a>						<span class="kw-2">&amp;</span>Requirement.Name,
+<a href=#342 id=342 data-nosnippet>342</a>						<span class="kw-2">&amp;</span>Roots,
+<a href=#343 id=343 data-nosnippet>343</a>						<span class="kw-2">&amp;mut </span>Nodes,
+<a href=#344 id=344 data-nosnippet>344</a>						<span class="kw-2">&amp;mut </span>Warnings,
+<a href=#345 id=345 data-nosnippet>345</a>						<span class="kw-2">&amp;mut </span>Pending,
+<a href=#346 id=346 data-nosnippet>346</a>						<span class="kw-2">&amp;mut </span>Node_Version,
+<a href=#347 id=347 data-nosnippet>347</a>						<span class="kw-2">&amp;mut </span>Npm_Version,
+<a href=#348 id=348 data-nosnippet>348</a>					),
+<a href=#349 id=349 data-nosnippet>349</a>
+<a href=#350 id=350 data-nosnippet>350</a>					Name:Requirement.Name.clone(),
+<a href=#351 id=351 data-nosnippet>351</a>
+<a href=#352 id=352 data-nosnippet>352</a>					Range,
+<a href=#353 id=353 data-nosnippet>353</a>				});
+<a href=#354 id=354 data-nosnippet>354</a>			},
+<a href=#355 id=355 data-nosnippet>355</a>
+<a href=#356 id=356 data-nosnippet>356</a>			<span class="prelude-val">None </span>=&gt; {
+<a href=#357 id=357 data-nosnippet>357</a>				<span class="kw">if </span>!Missing.contains(<span class="kw-2">&amp;</span>Requirement.Name) {
+<a href=#358 id=358 data-nosnippet>358</a>					Missing.push(Requirement.Name.clone());
+<a href=#359 id=359 data-nosnippet>359</a>				}
+<a href=#360 id=360 data-nosnippet>360</a>			},
+<a href=#361 id=361 data-nosnippet>361</a>		}
+<a href=#362 id=362 data-nosnippet>362</a>	}
+<a href=#363 id=363 data-nosnippet>363</a>
+<a href=#364 id=364 data-nosnippet>364</a>	<span class="kw">while let </span><span class="prelude-val">Some</span>(Parent) = Pending.pop() {
+<a href=#365 id=365 data-nosnippet>365</a>		<span class="kw">let </span>ParentReal = Nodes[Parent].RealDirectory.clone();
+<a href=#366 id=366 data-nosnippet>366</a>
+<a href=#367 id=367 data-nosnippet>367</a>		<span class="kw">let </span>Edges = Nodes[Parent].Dependencies.clone();
+<a href=#368 id=368 data-nosnippet>368</a>
+<a href=#369 id=369 data-nosnippet>369</a>		<span class="kw">for </span>Edge <span class="kw">in </span>Edges {
+<a href=#370 id=370 data-nosnippet>370</a>			<span class="kw">let </span>Range = Semver::Normalize_Range(<span class="kw-2">&amp;</span>Edge.Range);
+<a href=#371 id=371 data-nosnippet>371</a>
+<a href=#372 id=372 data-nosnippet>372</a>			<span class="kw">match </span>Choose(<span class="kw-2">&amp;</span>Edge.Name, <span class="kw-2">&amp;</span>Range, <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>ParentReal), <span class="kw-2">&amp;mut </span>Catalog) {
+<a href=#373 id=373 data-nosnippet>373</a>				<span class="prelude-val">Some</span>(Candidate) =&gt; {
+<a href=#374 id=374 data-nosnippet>374</a>					<span class="comment">// An optional dependency whose `os`/`cpu`/`libc`
+<a href=#375 id=375 data-nosnippet>375</a>					// constraints reject this host is never loaded here; skip
+<a href=#376 id=376 data-nosnippet>376</a>					// it even if it happens to be installed beside its parent.
+<a href=#377 id=377 data-nosnippet>377</a>					</span><span class="kw">if </span>Edge.Optional
+<a href=#378 id=378 data-nosnippet>378</a>						&amp;&amp; Candidate
+<a href=#379 id=379 data-nosnippet>379</a>							.Manifest
+<a href=#380 id=380 data-nosnippet>380</a>							.as_ref()
+<a href=#381 id=381 data-nosnippet>381</a>							.is_some_and(|Parsed| !HostCompatible(Parsed))
+<a href=#382 id=382 data-nosnippet>382</a>					{
+<a href=#383 id=383 data-nosnippet>383</a>						<span class="kw">continue</span>;
+<a href=#384 id=384 data-nosnippet>384</a>					}
+<a href=#385 id=385 data-nosnippet>385</a>
+<a href=#386 id=386 data-nosnippet>386</a>					<span class="kw">let </span>Child = Intern(
+<a href=#387 id=387 data-nosnippet>387</a>						Candidate,
+<a href=#388 id=388 data-nosnippet>388</a>						<span class="kw-2">&amp;</span>Edge.Name,
+<a href=#389 id=389 data-nosnippet>389</a>						<span class="kw-2">&amp;</span>Roots,
+<a href=#390 id=390 data-nosnippet>390</a>						<span class="kw-2">&amp;mut </span>Nodes,
+<a href=#391 id=391 data-nosnippet>391</a>						<span class="kw-2">&amp;mut </span>Warnings,
+<a href=#392 id=392 data-nosnippet>392</a>						<span class="kw-2">&amp;mut </span>Pending,
+<a href=#393 id=393 data-nosnippet>393</a>						<span class="kw-2">&amp;mut </span>Node_Version,
+<a href=#394 id=394 data-nosnippet>394</a>						<span class="kw-2">&amp;mut </span>Npm_Version,
+<a href=#395 id=395 data-nosnippet>395</a>					);
+<a href=#396 id=396 data-nosnippet>396</a>
+<a href=#397 id=397 data-nosnippet>397</a>					<span class="kw">if </span>Demands.iter().any(|Each| {
+<a href=#398 id=398 data-nosnippet>398</a>						Each.Parent == <span class="prelude-val">Some</span>(Parent) &amp;&amp; Each.Name == Edge.Name
+<a href=#399 id=399 data-nosnippet>399</a>					}) {
+<a href=#400 id=400 data-nosnippet>400</a>						<span class="kw">continue</span>;
+<a href=#401 id=401 data-nosnippet>401</a>					}
+<a href=#402 id=402 data-nosnippet>402</a>
+<a href=#403 id=403 data-nosnippet>403</a>					Demands.push(Demand {
+<a href=#404 id=404 data-nosnippet>404</a>						Parent:<span class="prelude-val">Some</span>(Parent),
+<a href=#405 id=405 data-nosnippet>405</a>
+<a href=#406 id=406 data-nosnippet>406</a>						Scope:<span class="prelude-val">None</span>,
+<a href=#407 id=407 data-nosnippet>407</a>
+<a href=#408 id=408 data-nosnippet>408</a>						Child,
+<a href=#409 id=409 data-nosnippet>409</a>
+<a href=#410 id=410 data-nosnippet>410</a>						Name:Edge.Name.clone(),
+<a href=#411 id=411 data-nosnippet>411</a>
+<a href=#412 id=412 data-nosnippet>412</a>						Range,
+<a href=#413 id=413 data-nosnippet>413</a>					});
+<a href=#414 id=414 data-nosnippet>414</a>				},
+<a href=#415 id=415 data-nosnippet>415</a>
+<a href=#416 id=416 data-nosnippet>416</a>				<span class="prelude-val">None </span>=&gt; {
+<a href=#417 id=417 data-nosnippet>417</a>					<span class="kw">if </span>!Edge.Optional &amp;&amp; !Missing.contains(<span class="kw-2">&amp;</span>Edge.Name) {
+<a href=#418 id=418 data-nosnippet>418</a>						Missing.push(Edge.Name.clone());
+<a href=#419 id=419 data-nosnippet>419</a>					}
+<a href=#420 id=420 data-nosnippet>420</a>				},
+<a href=#421 id=421 data-nosnippet>421</a>			}
+<a href=#422 id=422 data-nosnippet>422</a>		}
+<a href=#423 id=423 data-nosnippet>423</a>	}
+<a href=#424 id=424 data-nosnippet>424</a>
+<a href=#425 id=425 data-nosnippet>425</a>	<span class="comment">// A package that calls the extension API (`require('vscode')`) must load
+<a href=#426 id=426 data-nosnippet>426</a>	// from inside the consuming extension's directory: the extension host
+<a href=#427 id=427 data-nosnippet>427</a>	// attributes `vscode` imports to an extension by the requiring file's
+<a href=#428 id=428 data-nosnippet>428</a>	// path, and a shared `extensions/node_modules/&lt;pkg&gt;` file falls back to
+<a href=#429 id=429 data-nosnippet>429</a>	// `nullExtensionDescription` (every notification then shows "Null
+<a href=#430 id=430 data-nosnippet>430</a>	// Extension Description"). Mark packages that load `vscode` directly or
+<a href=#431 id=431 data-nosnippet>431</a>	// through a dependency so placement can scope them per extension.
+<a href=#432 id=432 data-nosnippet>432</a>	</span><span class="kw">let </span><span class="kw-2">mut </span>Direct_VSCode:Vec&lt;<span class="prelude-ty">Option</span>&lt;bool&gt;&gt; = <span class="macro">vec!</span>[<span class="prelude-val">None</span>; Nodes.len()];
+<a href=#433 id=433 data-nosnippet>433</a>
+<a href=#434 id=434 data-nosnippet>434</a>	<span class="kw">let </span><span class="kw-2">mut </span>Loads_VSCode:Vec&lt;bool&gt; = <span class="macro">vec!</span>[<span class="bool-val">false</span>; Nodes.len()];
+<a href=#435 id=435 data-nosnippet>435</a>
+<a href=#436 id=436 data-nosnippet>436</a>	<span class="kw">loop </span>{
+<a href=#437 id=437 data-nosnippet>437</a>		<span class="kw">let </span><span class="kw-2">mut </span>Changed = <span class="bool-val">false</span>;
+<a href=#438 id=438 data-nosnippet>438</a>
+<a href=#439 id=439 data-nosnippet>439</a>		<span class="kw">for </span>Index <span class="kw">in </span><span class="number">0</span>..Nodes.len() {
+<a href=#440 id=440 data-nosnippet>440</a>			<span class="kw">if </span>Loads_VSCode[Index] {
+<a href=#441 id=441 data-nosnippet>441</a>				<span class="kw">continue</span>;
+<a href=#442 id=442 data-nosnippet>442</a>			}
+<a href=#443 id=443 data-nosnippet>443</a>
+<a href=#444 id=444 data-nosnippet>444</a>			<span class="kw">let </span>Direct = <span class="kw">match </span>Direct_VSCode[Index] {
+<a href=#445 id=445 data-nosnippet>445</a>				<span class="prelude-val">Some</span>(Direct) =&gt; Direct,
+<a href=#446 id=446 data-nosnippet>446</a>
+<a href=#447 id=447 data-nosnippet>447</a>				<span class="prelude-val">None </span>=&gt; {
+<a href=#448 id=448 data-nosnippet>448</a>					<span class="kw">let </span>Direct = Requires_VSCode(<span class="kw-2">&amp;</span>Nodes[Index].Directory);
+<a href=#449 id=449 data-nosnippet>449</a>
+<a href=#450 id=450 data-nosnippet>450</a>					Direct_VSCode[Index] = <span class="prelude-val">Some</span>(Direct);
+<a href=#451 id=451 data-nosnippet>451</a>
+<a href=#452 id=452 data-nosnippet>452</a>					Direct
+<a href=#453 id=453 data-nosnippet>453</a>				},
+<a href=#454 id=454 data-nosnippet>454</a>			};
+<a href=#455 id=455 data-nosnippet>455</a>
+<a href=#456 id=456 data-nosnippet>456</a>			<span class="kw">let </span>Transitive = Nodes[Index].Dependencies.iter().any(|Edge| {
+<a href=#457 id=457 data-nosnippet>457</a>				Demands
+<a href=#458 id=458 data-nosnippet>458</a>					.iter()
+<a href=#459 id=459 data-nosnippet>459</a>					.find(|Each| {
+<a href=#460 id=460 data-nosnippet>460</a>						Each.Parent == <span class="prelude-val">Some</span>(Index) &amp;&amp; Each.Name == Edge.Name
+<a href=#461 id=461 data-nosnippet>461</a>					})
+<a href=#462 id=462 data-nosnippet>462</a>					.is_some_and(|Each| Loads_VSCode[Each.Child])
+<a href=#463 id=463 data-nosnippet>463</a>			});
+<a href=#464 id=464 data-nosnippet>464</a>
+<a href=#465 id=465 data-nosnippet>465</a>			<span class="kw">if </span>Direct || Transitive {
+<a href=#466 id=466 data-nosnippet>466</a>				Loads_VSCode[Index] = <span class="bool-val">true</span>;
+<a href=#467 id=467 data-nosnippet>467</a>
+<a href=#468 id=468 data-nosnippet>468</a>				Changed = <span class="bool-val">true</span>;
+<a href=#469 id=469 data-nosnippet>469</a>			}
+<a href=#470 id=470 data-nosnippet>470</a>		}
+<a href=#471 id=471 data-nosnippet>471</a>
+<a href=#472 id=472 data-nosnippet>472</a>		<span class="kw">if </span>!Changed {
+<a href=#473 id=473 data-nosnippet>473</a>			<span class="kw">break</span>;
+<a href=#474 id=474 data-nosnippet>474</a>		}
+<a href=#475 id=475 data-nosnippet>475</a>	}
+<a href=#476 id=476 data-nosnippet>476</a>
+<a href=#477 id=477 data-nosnippet>477</a>	<span class="comment">// One hoisted version per package name: the one satisfying the most
+<a href=#478 id=478 data-nosnippet>478</a>	// top-level requirements, then the most transitive demands.
+<a href=#479 id=479 data-nosnippet>479</a>	</span><span class="kw">let </span><span class="kw-2">mut </span>Hoisted:BTreeMap&lt;String, usize&gt; = BTreeMap::new();
+<a href=#480 id=480 data-nosnippet>480</a>
+<a href=#481 id=481 data-nosnippet>481</a>	<span class="kw">let </span><span class="kw-2">mut </span>Names:Vec&lt;String&gt; =
+<a href=#482 id=482 data-nosnippet>482</a>		Demands.iter().map(|Each| Each.Name.clone()).collect();
+<a href=#483 id=483 data-nosnippet>483</a>
+<a href=#484 id=484 data-nosnippet>484</a>	Names.sort();
+<a href=#485 id=485 data-nosnippet>485</a>
+<a href=#486 id=486 data-nosnippet>486</a>	Names.dedup();
+<a href=#487 id=487 data-nosnippet>487</a>
+<a href=#488 id=488 data-nosnippet>488</a>	<span class="kw">for </span>Name <span class="kw">in </span><span class="kw-2">&amp;</span>Names {
+<a href=#489 id=489 data-nosnippet>489</a>		<span class="kw">let </span><span class="kw-2">mut </span>Children:Vec&lt;usize&gt; = Demands
+<a href=#490 id=490 data-nosnippet>490</a>			.iter()
+<a href=#491 id=491 data-nosnippet>491</a>			.filter(|Each| <span class="kw-2">&amp;</span>Each.Name == Name)
+<a href=#492 id=492 data-nosnippet>492</a>			.map(|Each| Each.Child)
+<a href=#493 id=493 data-nosnippet>493</a>			.collect();
+<a href=#494 id=494 data-nosnippet>494</a>
+<a href=#495 id=495 data-nosnippet>495</a>		Children.sort();
+<a href=#496 id=496 data-nosnippet>496</a>
+<a href=#497 id=497 data-nosnippet>497</a>		Children.dedup();
+<a href=#498 id=498 data-nosnippet>498</a>
+<a href=#499 id=499 data-nosnippet>499</a>		<span class="kw">let </span><span class="kw-2">mut </span>Best:<span class="prelude-ty">Option</span>&lt;usize&gt; = <span class="prelude-val">None</span>;
+<a href=#500 id=500 data-nosnippet>500</a>
+<a href=#501 id=501 data-nosnippet>501</a>		<span class="kw">for </span>Child <span class="kw">in </span>Children {
+<a href=#502 id=502 data-nosnippet>502</a>			Best = <span class="kw">match </span>Best {
+<a href=#503 id=503 data-nosnippet>503</a>				<span class="prelude-val">None </span>=&gt; <span class="prelude-val">Some</span>(Child),
+<a href=#504 id=504 data-nosnippet>504</a>
+<a href=#505 id=505 data-nosnippet>505</a>				<span class="prelude-val">Some</span>(Current) =&gt; {
+<a href=#506 id=506 data-nosnippet>506</a>					<span class="kw">match </span>Better(Child, Current, Name, <span class="kw-2">&amp;</span>Demands, <span class="kw-2">&amp;</span>Nodes) {
+<a href=#507 id=507 data-nosnippet>507</a>						<span class="bool-val">true </span>=&gt; <span class="prelude-val">Some</span>(Child),
+<a href=#508 id=508 data-nosnippet>508</a>
+<a href=#509 id=509 data-nosnippet>509</a>						<span class="bool-val">false </span>=&gt; <span class="prelude-val">Some</span>(Current),
+<a href=#510 id=510 data-nosnippet>510</a>					}
+<a href=#511 id=511 data-nosnippet>511</a>				},
+<a href=#512 id=512 data-nosnippet>512</a>			};
+<a href=#513 id=513 data-nosnippet>513</a>		}
+<a href=#514 id=514 data-nosnippet>514</a>
+<a href=#515 id=515 data-nosnippet>515</a>		<span class="kw">if let </span><span class="prelude-val">Some</span>(Child) = Best {
+<a href=#516 id=516 data-nosnippet>516</a>			Hoisted.insert(Name.clone(), Child);
+<a href=#517 id=517 data-nosnippet>517</a>		}
+<a href=#518 id=518 data-nosnippet>518</a>	}
+<a href=#519 id=519 data-nosnippet>519</a>
+<a href=#520 id=520 data-nosnippet>520</a>	<span class="kw">let </span><span class="kw-2">mut </span>Placements:BTreeMap&lt;PathBuf, usize&gt; = BTreeMap::new();
+<a href=#521 id=521 data-nosnippet>521</a>
+<a href=#522 id=522 data-nosnippet>522</a>	<span class="kw">let </span><span class="kw-2">mut </span>Ambiguous = <span class="bool-val">false</span>;
+<a href=#523 id=523 data-nosnippet>523</a>
+<a href=#524 id=524 data-nosnippet>524</a>	<span class="kw">for </span>(Name, Child) <span class="kw">in </span><span class="kw-2">&amp;</span>Hoisted {
+<a href=#525 id=525 data-nosnippet>525</a>		<span class="kw">let </span>Target = NodeModules.join(<span class="kw">super</span>::Alias::Placed_Name(Aliases, Name));
+<a href=#526 id=526 data-nosnippet>526</a>
+<a href=#527 id=527 data-nosnippet>527</a>		<span class="kw">match </span>Placements.get(<span class="kw-2">&amp;</span>Target).copied() {
+<a href=#528 id=528 data-nosnippet>528</a>			<span class="prelude-val">Some</span>(Existing) <span class="kw">if </span>Existing != <span class="kw-2">*</span>Child =&gt; {
+<a href=#529 id=529 data-nosnippet>529</a>				Ambiguous = <span class="bool-val">true</span>;
+<a href=#530 id=530 data-nosnippet>530</a>
+<a href=#531 id=531 data-nosnippet>531</a>				Warnings.push(<span class="macro">format!</span>(
+<a href=#532 id=532 data-nosnippet>532</a>					<span class="string">"package {Name} shares the destination {} with another \
+<a href=#533 id=533 data-nosnippet>533</a>					 package"</span>,
+<a href=#534 id=534 data-nosnippet>534</a>					Target.display()
+<a href=#535 id=535 data-nosnippet>535</a>				));
+<a href=#536 id=536 data-nosnippet>536</a>			},
+<a href=#537 id=537 data-nosnippet>537</a>
+<a href=#538 id=538 data-nosnippet>538</a>			<span class="prelude-val">Some</span>(<span class="kw">_</span>) =&gt; {},
+<a href=#539 id=539 data-nosnippet>539</a>
+<a href=#540 id=540 data-nosnippet>540</a>			<span class="prelude-val">None </span>=&gt; {
+<a href=#541 id=541 data-nosnippet>541</a>				Placements.insert(Target, <span class="kw-2">*</span>Child);
+<a href=#542 id=542 data-nosnippet>542</a>			},
+<a href=#543 id=543 data-nosnippet>543</a>		}
+<a href=#544 id=544 data-nosnippet>544</a>	}
+<a href=#545 id=545 data-nosnippet>545</a>
+<a href=#546 id=546 data-nosnippet>546</a>	<span class="comment">// The extension directories that can own a scoped placement. Used both to
+<a href=#547 id=547 data-nosnippet>547</a>	// place packages that load `vscode` and to check that a nested dependency
+<a href=#548 id=548 data-nosnippet>548</a>	// of such a package stays inside the same extension.
+<a href=#549 id=549 data-nosnippet>549</a>	</span><span class="kw">let </span>Scope_Roots:Vec&lt;PathBuf&gt; = <span class="kw">match </span>Scope_Root {
+<a href=#550 id=550 data-nosnippet>550</a>		<span class="prelude-val">Some</span>(Root) =&gt; {
+<a href=#551 id=551 data-nosnippet>551</a>			<span class="kw">let </span><span class="kw-2">mut </span>Scopes:Vec&lt;String&gt; = Demands
+<a href=#552 id=552 data-nosnippet>552</a>				.iter()
+<a href=#553 id=553 data-nosnippet>553</a>				.filter(|Each| Each.Parent.is_none())
+<a href=#554 id=554 data-nosnippet>554</a>				.filter_map(|Each| Each.Scope.clone())
+<a href=#555 id=555 data-nosnippet>555</a>				.collect();
+<a href=#556 id=556 data-nosnippet>556</a>
+<a href=#557 id=557 data-nosnippet>557</a>			Scopes.sort();
+<a href=#558 id=558 data-nosnippet>558</a>
+<a href=#559 id=559 data-nosnippet>559</a>			Scopes.dedup();
+<a href=#560 id=560 data-nosnippet>560</a>
+<a href=#561 id=561 data-nosnippet>561</a>			Scopes.into_iter().map(|Scope| Root.join(Scope)).collect()
+<a href=#562 id=562 data-nosnippet>562</a>		},
+<a href=#563 id=563 data-nosnippet>563</a>
+<a href=#564 id=564 data-nosnippet>564</a>		<span class="prelude-val">None </span>=&gt; Vec::new(),
+<a href=#565 id=565 data-nosnippet>565</a>	};
+<a href=#566 id=566 data-nosnippet>566</a>
+<a href=#567 id=567 data-nosnippet>567</a>	<span class="comment">// A scoped requirement the hoisted version does not satisfy gets a
+<a href=#568 id=568 data-nosnippet>568</a>	// compatible copy in the extension's own `node_modules`, where Node
+<a href=#569 id=569 data-nosnippet>569</a>	// resolves it before the shared tree. The same scoped copy is forced for a
+<a href=#570 id=570 data-nosnippet>570</a>	// package that loads `vscode` (directly or transitively): the extension
+<a href=#571 id=571 data-nosnippet>571</a>	// host can only attribute its API calls when it resolves from inside the
+<a href=#572 id=572 data-nosnippet>572</a>	// extension directory.
+<a href=#573 id=573 data-nosnippet>573</a>	</span><span class="kw">if let </span><span class="prelude-val">Some</span>(Root) = Scope_Root {
+<a href=#574 id=574 data-nosnippet>574</a>		<span class="kw">let </span><span class="kw-2">mut </span>Pairs:Vec&lt;(String, String)&gt; = Demands
+<a href=#575 id=575 data-nosnippet>575</a>			.iter()
+<a href=#576 id=576 data-nosnippet>576</a>			.filter(|Each| Each.Parent.is_none())
+<a href=#577 id=577 data-nosnippet>577</a>			.filter_map(|Each| {
+<a href=#578 id=578 data-nosnippet>578</a>				Each.Scope
+<a href=#579 id=579 data-nosnippet>579</a>					.as_ref()
+<a href=#580 id=580 data-nosnippet>580</a>					.map(|Scope| (Scope.clone(), Each.Name.clone()))
+<a href=#581 id=581 data-nosnippet>581</a>			})
+<a href=#582 id=582 data-nosnippet>582</a>			.collect();
+<a href=#583 id=583 data-nosnippet>583</a>
+<a href=#584 id=584 data-nosnippet>584</a>		Pairs.sort();
+<a href=#585 id=585 data-nosnippet>585</a>
+<a href=#586 id=586 data-nosnippet>586</a>		Pairs.dedup();
+<a href=#587 id=587 data-nosnippet>587</a>
+<a href=#588 id=588 data-nosnippet>588</a>		<span class="kw">for </span>(Scope, Name) <span class="kw">in </span>Pairs {
+<a href=#589 id=589 data-nosnippet>589</a>			<span class="kw">let </span>HoistedChild = Hoisted.get(<span class="kw-2">&amp;</span>Name).copied();
+<a href=#590 id=590 data-nosnippet>590</a>
+<a href=#591 id=591 data-nosnippet>591</a>			<span class="kw">let </span>Relevant:Vec&lt;usize&gt; = Demands
+<a href=#592 id=592 data-nosnippet>592</a>				.iter()
+<a href=#593 id=593 data-nosnippet>593</a>				.filter(|Each| {
+<a href=#594 id=594 data-nosnippet>594</a>					Each.Parent.is_none()
+<a href=#595 id=595 data-nosnippet>595</a>						&amp;&amp; Each.Scope.as_deref() == <span class="prelude-val">Some</span>(Scope.as_str())
+<a href=#596 id=596 data-nosnippet>596</a>						&amp;&amp; Each.Name == Name
+<a href=#597 id=597 data-nosnippet>597</a>				})
+<a href=#598 id=598 data-nosnippet>598</a>				.map(|Each| Each.Child)
+<a href=#599 id=599 data-nosnippet>599</a>				.collect();
+<a href=#600 id=600 data-nosnippet>600</a>
+<a href=#601 id=601 data-nosnippet>601</a>			<span class="kw">if </span>!Relevant.iter().any(|Child| Loads_VSCode[<span class="kw-2">*</span>Child])
+<a href=#602 id=602 data-nosnippet>602</a>				&amp;&amp; Relevant.iter().all(|Child| <span class="prelude-val">Some</span>(<span class="kw-2">*</span>Child) == HoistedChild)
+<a href=#603 id=603 data-nosnippet>603</a>			{
+<a href=#604 id=604 data-nosnippet>604</a>				<span class="kw">continue</span>;
+<a href=#605 id=605 data-nosnippet>605</a>			}
+<a href=#606 id=606 data-nosnippet>606</a>
+<a href=#607 id=607 data-nosnippet>607</a>			<span class="kw">let </span><span class="kw-2">mut </span>Best:<span class="prelude-ty">Option</span>&lt;usize&gt; = <span class="prelude-val">None</span>;
+<a href=#608 id=608 data-nosnippet>608</a>
+<a href=#609 id=609 data-nosnippet>609</a>			<span class="kw">for </span>Child <span class="kw">in </span><span class="kw-2">&amp;</span>Relevant {
+<a href=#610 id=610 data-nosnippet>610</a>				<span class="kw">let </span>Count = <span class="macro">R!</span>(Counted(Relevant, |Each| <span class="kw-2">*</span>Each == Child));
+<a href=#611 id=611 data-nosnippet>611</a>
+<a href=#612 id=612 data-nosnippet>612</a>				Best = <span class="kw">match </span>Best {
+<a href=#613 id=613 data-nosnippet>613</a>					<span class="prelude-val">None </span>=&gt; <span class="prelude-val">Some</span>(<span class="kw-2">*</span>Child),
+<a href=#614 id=614 data-nosnippet>614</a>
+<a href=#615 id=615 data-nosnippet>615</a>					<span class="prelude-val">Some</span>(Current) =&gt; {
+<a href=#616 id=616 data-nosnippet>616</a>						<span class="kw">let </span>CurrentCount = Relevant
+<a href=#617 id=617 data-nosnippet>617</a>							.iter()
+<a href=#618 id=618 data-nosnippet>618</a>							.filter(|Each| <span class="kw-2">*</span>Each == <span class="kw-2">&amp;</span>Current)
+<a href=#619 id=619 data-nosnippet>619</a>							.count();
+<a href=#620 id=620 data-nosnippet>620</a>
+<a href=#621 id=621 data-nosnippet>621</a>						<span class="kw">let </span>Better = Count &gt; CurrentCount
+<a href=#622 id=622 data-nosnippet>622</a>							|| (Count == CurrentCount
+<a href=#623 id=623 data-nosnippet>623</a>								&amp;&amp; Semver::Version_Order(
+<a href=#624 id=624 data-nosnippet>624</a>									Nodes[<span class="kw-2">*</span>Child]
+<a href=#625 id=625 data-nosnippet>625</a>										.Version
+<a href=#626 id=626 data-nosnippet>626</a>										.as_deref()
+<a href=#627 id=627 data-nosnippet>627</a>										.unwrap_or(<span class="string">""</span>),
+<a href=#628 id=628 data-nosnippet>628</a>									Nodes[Current]
+<a href=#629 id=629 data-nosnippet>629</a>										.Version
+<a href=#630 id=630 data-nosnippet>630</a>										.as_deref()
+<a href=#631 id=631 data-nosnippet>631</a>										.unwrap_or(<span class="string">""</span>),
+<a href=#632 id=632 data-nosnippet>632</a>								) == std::cmp::Ordering::Greater);
+<a href=#633 id=633 data-nosnippet>633</a>
+<a href=#634 id=634 data-nosnippet>634</a>						<span class="kw">match </span>Better {
+<a href=#635 id=635 data-nosnippet>635</a>							<span class="bool-val">true </span>=&gt; <span class="prelude-val">Some</span>(<span class="kw-2">*</span>Child),
+<a href=#636 id=636 data-nosnippet>636</a>
+<a href=#637 id=637 data-nosnippet>637</a>							<span class="bool-val">false </span>=&gt; <span class="prelude-val">Some</span>(Current),
+<a href=#638 id=638 data-nosnippet>638</a>						}
+<a href=#639 id=639 data-nosnippet>639</a>					},
+<a href=#640 id=640 data-nosnippet>640</a>				};
+<a href=#641 id=641 data-nosnippet>641</a>			}
+<a href=#642 id=642 data-nosnippet>642</a>
+<a href=#643 id=643 data-nosnippet>643</a>			<span class="kw">if let </span><span class="prelude-val">Some</span>(Child) = Best {
+<a href=#644 id=644 data-nosnippet>644</a>				<span class="kw">if </span><span class="prelude-val">Some</span>(Child) != HoistedChild || Loads_VSCode[Child] {
+<a href=#645 id=645 data-nosnippet>645</a>					<span class="kw">let </span>Target =
+<a href=#646 id=646 data-nosnippet>646</a>						Root.join(<span class="kw-2">&amp;</span>Scope).join(<span class="string">"node_modules"</span>).join(<span class="kw-2">&amp;</span>Name);
+<a href=#647 id=647 data-nosnippet>647</a>
+<a href=#648 id=648 data-nosnippet>648</a>					<span class="kw">match </span>Placements.get(<span class="kw-2">&amp;</span>Target).copied() {
+<a href=#649 id=649 data-nosnippet>649</a>						<span class="prelude-val">Some</span>(Existing) <span class="kw">if </span>Existing != Child =&gt; {
+<a href=#650 id=650 data-nosnippet>650</a>							Ambiguous = <span class="bool-val">true</span>;
+<a href=#651 id=651 data-nosnippet>651</a>
+<a href=#652 id=652 data-nosnippet>652</a>							Warnings.push(<span class="macro">format!</span>(
+<a href=#653 id=653 data-nosnippet>653</a>								<span class="string">"package {Name} has two conflicting scoped \
+<a href=#654 id=654 data-nosnippet>654</a>								 versions for {Scope}"
+<a href=#655 id=655 data-nosnippet>655</a>							</span>));
+<a href=#656 id=656 data-nosnippet>656</a>						},
+<a href=#657 id=657 data-nosnippet>657</a>
+<a href=#658 id=658 data-nosnippet>658</a>						<span class="prelude-val">Some</span>(<span class="kw">_</span>) =&gt; {},
+<a href=#659 id=659 data-nosnippet>659</a>
+<a href=#660 id=660 data-nosnippet>660</a>						<span class="prelude-val">None </span>=&gt; {
+<a href=#661 id=661 data-nosnippet>661</a>							Placements.insert(Target, Child);
+<a href=#662 id=662 data-nosnippet>662</a>						},
+<a href=#663 id=663 data-nosnippet>663</a>					}
+<a href=#664 id=664 data-nosnippet>664</a>				}
+<a href=#665 id=665 data-nosnippet>665</a>			}
+<a href=#666 id=666 data-nosnippet>666</a>		}
+<a href=#667 id=667 data-nosnippet>667</a>	}
+<a href=#668 id=668 data-nosnippet>668</a>
+<a href=#669 id=669 data-nosnippet>669</a>	<span class="comment">// Nest a compatible version under every placed package whose declared
+<a href=#670 id=670 data-nosnippet>670</a>	// range the version Node would otherwise reach does not satisfy. New
+<a href=#671 id=671 data-nosnippet>671</a>	// nested copies can shadow a hoisted copy for packages already placed
+<a href=#672 id=672 data-nosnippet>672</a>	// beneath them, so iterate until nothing new is added.
+<a href=#673 id=673 data-nosnippet>673</a>	</span><span class="kw">loop </span>{
+<a href=#674 id=674 data-nosnippet>674</a>		<span class="kw">let </span>Snapshot:Vec&lt;(PathBuf, usize)&gt; = Placements
+<a href=#675 id=675 data-nosnippet>675</a>			.iter()
+<a href=#676 id=676 data-nosnippet>676</a>			.map(|(Path, Child)| (Path.clone(), <span class="kw-2">*</span>Child))
+<a href=#677 id=677 data-nosnippet>677</a>			.collect();
+<a href=#678 id=678 data-nosnippet>678</a>
+<a href=#679 id=679 data-nosnippet>679</a>		<span class="kw">let </span><span class="kw-2">mut </span>Added = <span class="bool-val">false</span>;
+<a href=#680 id=680 data-nosnippet>680</a>
+<a href=#681 id=681 data-nosnippet>681</a>		<span class="kw">for </span>(Placed, Parent) <span class="kw">in </span>Snapshot {
+<a href=#682 id=682 data-nosnippet>682</a>			<span class="kw">let </span>Owner =
+<a href=#683 id=683 data-nosnippet>683</a>				Scope_Roots.iter().find(|Root| Placed.starts_with(Root));
+<a href=#684 id=684 data-nosnippet>684</a>
+<a href=#685 id=685 data-nosnippet>685</a>			<span class="kw">for </span>Edge <span class="kw">in </span><span class="kw-2">&amp;</span>Nodes[Parent].Dependencies {
+<a href=#686 id=686 data-nosnippet>686</a>				<span class="kw">let </span><span class="prelude-val">Some</span>(Demand) = Demands.iter().find(|Each| {
+<a href=#687 id=687 data-nosnippet>687</a>					Each.Parent == <span class="prelude-val">Some</span>(Parent) &amp;&amp; Each.Name == Edge.Name
+<a href=#688 id=688 data-nosnippet>688</a>				}) <span class="kw">else </span>{
+<a href=#689 id=689 data-nosnippet>689</a>					<span class="kw">continue</span>;
+<a href=#690 id=690 data-nosnippet>690</a>				};
+<a href=#691 id=691 data-nosnippet>691</a>
+<a href=#692 id=692 data-nosnippet>692</a>				<span class="kw">let </span>Child = Demand.Child;
+<a href=#693 id=693 data-nosnippet>693</a>
+<a href=#694 id=694 data-nosnippet>694</a>				<span class="kw">let </span>Reached = Resolve_Placed(<span class="kw-2">&amp;</span>Placed, <span class="kw-2">&amp;</span>Edge.Name, <span class="kw-2">&amp;</span>Placements);
+<a href=#695 id=695 data-nosnippet>695</a>
+<a href=#696 id=696 data-nosnippet>696</a>				<span class="kw">let </span>Same = Reached.is_some_and(|(<span class="kw">_</span>, Found)| Found == Child);
+<a href=#697 id=697 data-nosnippet>697</a>
+<a href=#698 id=698 data-nosnippet>698</a>				<span class="comment">// A package inside an extension directory that (transitively)
+<a href=#699 id=699 data-nosnippet>699</a>				// loads `vscode` must resolve that package from inside the
+<a href=#700 id=700 data-nosnippet>700</a>				// same extension, otherwise the extension host attributes its
+<a href=#701 id=701 data-nosnippet>701</a>				// API calls to the null extension. Nest it under the placed
+<a href=#702 id=702 data-nosnippet>702</a>				// package even when the hoisted copy has the right version.
+<a href=#703 id=703 data-nosnippet>703</a>				</span><span class="kw">let </span>Attributed = Reached.is_some_and(|(Target, Found)| {
+<a href=#704 id=704 data-nosnippet>704</a>					Found == Child
+<a href=#705 id=705 data-nosnippet>705</a>						&amp;&amp; Owner.is_some_and(|Root| Target.starts_with(Root))
+<a href=#706 id=706 data-nosnippet>706</a>				});
+<a href=#707 id=707 data-nosnippet>707</a>
+<a href=#708 id=708 data-nosnippet>708</a>				<span class="kw">if </span>Same
+<a href=#709 id=709 data-nosnippet>709</a>					&amp;&amp; (Owner.is_none() || !Loads_VSCode[Child] || Attributed)
+<a href=#710 id=710 data-nosnippet>710</a>				{
+<a href=#711 id=711 data-nosnippet>711</a>					<span class="kw">continue</span>;
+<a href=#712 id=712 data-nosnippet>712</a>				}
+<a href=#713 id=713 data-nosnippet>713</a>
+<a href=#714 id=714 data-nosnippet>714</a>				<span class="kw">let </span>Target = Placed.join(<span class="string">"node_modules"</span>).join(<span class="kw-2">&amp;</span>Edge.Name);
+<a href=#715 id=715 data-nosnippet>715</a>
+<a href=#716 id=716 data-nosnippet>716</a>				<span class="kw">match </span>Placements.get(<span class="kw-2">&amp;</span>Target).copied() {
+<a href=#717 id=717 data-nosnippet>717</a>					<span class="prelude-val">Some</span>(Existing) <span class="kw">if </span>Existing == Child =&gt; {},
+<a href=#718 id=718 data-nosnippet>718</a>
+<a href=#719 id=719 data-nosnippet>719</a>					<span class="prelude-val">Some</span>(<span class="kw">_</span>) =&gt; {},
+<a href=#720 id=720 data-nosnippet>720</a>
+<a href=#721 id=721 data-nosnippet>721</a>					<span class="prelude-val">None </span>=&gt; {
+<a href=#722 id=722 data-nosnippet>722</a>						Placements.insert(Target, Child);
+<a href=#723 id=723 data-nosnippet>723</a>
+<a href=#724 id=724 data-nosnippet>724</a>						Added = <span class="bool-val">true</span>;
+<a href=#725 id=725 data-nosnippet>725</a>					},
+<a href=#726 id=726 data-nosnippet>726</a>				}
+<a href=#727 id=727 data-nosnippet>727</a>			}
+<a href=#728 id=728 data-nosnippet>728</a>		}
+<a href=#729 id=729 data-nosnippet>729</a>
+<a href=#730 id=730 data-nosnippet>730</a>		<span class="kw">if </span>!Added {
+<a href=#731 id=731 data-nosnippet>731</a>			<span class="kw">break</span>;
+<a href=#732 id=732 data-nosnippet>732</a>		}
+<a href=#733 id=733 data-nosnippet>733</a>	}
+<a href=#734 id=734 data-nosnippet>734</a>
+<a href=#735 id=735 data-nosnippet>735</a>	<span class="comment">// Report every requirement whose declared range no chosen installed
+<a href=#736 id=736 data-nosnippet>736</a>	// version satisfies; placement still uses the best available candidate.
+<a href=#737 id=737 data-nosnippet>737</a>	</span><span class="kw">let </span><span class="kw-2">mut </span>Reported:Vec&lt;(usize, String)&gt; = Vec::new();
+<a href=#738 id=738 data-nosnippet>738</a>
+<a href=#739 id=739 data-nosnippet>739</a>	<span class="kw">for </span>Demand <span class="kw">in </span><span class="kw-2">&amp;</span>Demands {
+<a href=#740 id=740 data-nosnippet>740</a>		<span class="kw">match </span>Demand.Parent {
+<a href=#741 id=741 data-nosnippet>741</a>			<span class="prelude-val">None </span>=&gt; {
+<a href=#742 id=742 data-nosnippet>742</a>				<span class="kw">if let </span><span class="prelude-val">Some</span>(Child) = <span class="kw">match </span>(<span class="kw-2">&amp;</span>Demand.Scope, Scope_Root) {
+<a href=#743 id=743 data-nosnippet>743</a>					(<span class="prelude-val">Some</span>(Scope), <span class="prelude-val">Some</span>(Root)) =&gt; {
+<a href=#744 id=744 data-nosnippet>744</a>						Placements
+<a href=#745 id=745 data-nosnippet>745</a>							.get(
+<a href=#746 id=746 data-nosnippet>746</a>								<span class="kw-2">&amp;</span>Root
+<a href=#747 id=747 data-nosnippet>747</a>									.join(Scope)
+<a href=#748 id=748 data-nosnippet>748</a>									.join(<span class="string">"node_modules"</span>)
+<a href=#749 id=749 data-nosnippet>749</a>									.join(<span class="kw-2">&amp;</span>Demand.Name),
+<a href=#750 id=750 data-nosnippet>750</a>							)
+<a href=#751 id=751 data-nosnippet>751</a>							.copied()
+<a href=#752 id=752 data-nosnippet>752</a>							.or_else(|| Hoisted.get(<span class="kw-2">&amp;</span>Demand.Name).copied())
+<a href=#753 id=753 data-nosnippet>753</a>					},
+<a href=#754 id=754 data-nosnippet>754</a>
+<a href=#755 id=755 data-nosnippet>755</a>					<span class="kw">_ </span>=&gt; Hoisted.get(<span class="kw-2">&amp;</span>Demand.Name).copied(),
+<a href=#756 id=756 data-nosnippet>756</a>				} {
+<a href=#757 id=757 data-nosnippet>757</a>					<span class="kw">if </span>!Semver::Accepts(
+<a href=#758 id=758 data-nosnippet>758</a>						<span class="kw-2">&amp;</span>Demand.Range,
+<a href=#759 id=759 data-nosnippet>759</a>						Nodes[Child].Version.as_deref(),
+<a href=#760 id=760 data-nosnippet>760</a>					) {
+<a href=#761 id=761 data-nosnippet>761</a>						Warnings.push(Range_Warning(
+<a href=#762 id=762 data-nosnippet>762</a>							<span class="kw-2">&amp;</span>Demand.Name,
+<a href=#763 id=763 data-nosnippet>763</a>							<span class="kw-2">&amp;</span>Demand.Range,
+<a href=#764 id=764 data-nosnippet>764</a>							<span class="kw-2">&amp;</span>Nodes[Child].Version,
+<a href=#765 id=765 data-nosnippet>765</a>							<span class="string">"a built-in extension"</span>,
+<a href=#766 id=766 data-nosnippet>766</a>						));
+<a href=#767 id=767 data-nosnippet>767</a>					}
+<a href=#768 id=768 data-nosnippet>768</a>				}
+<a href=#769 id=769 data-nosnippet>769</a>			},
+<a href=#770 id=770 data-nosnippet>770</a>
+<a href=#771 id=771 data-nosnippet>771</a>			<span class="prelude-val">Some</span>(Parent) =&gt; {
+<a href=#772 id=772 data-nosnippet>772</a>				<span class="kw">if </span>Reported
+<a href=#773 id=773 data-nosnippet>773</a>					.iter()
+<a href=#774 id=774 data-nosnippet>774</a>					.any(|(Each, Name)| <span class="kw-2">*</span>Each == Parent &amp;&amp; Name == <span class="kw-2">&amp;</span>Demand.Name)
+<a href=#775 id=775 data-nosnippet>775</a>				{
+<a href=#776 id=776 data-nosnippet>776</a>					<span class="kw">continue</span>;
+<a href=#777 id=777 data-nosnippet>777</a>				}
+<a href=#778 id=778 data-nosnippet>778</a>
+<a href=#779 id=779 data-nosnippet>779</a>				Reported.push((Parent, Demand.Name.clone()));
+<a href=#780 id=780 data-nosnippet>780</a>
+<a href=#781 id=781 data-nosnippet>781</a>				<span class="kw">if </span>!Semver::Accepts(
+<a href=#782 id=782 data-nosnippet>782</a>					<span class="kw-2">&amp;</span>Demand.Range,
+<a href=#783 id=783 data-nosnippet>783</a>					Nodes[Demand.Child].Version.as_deref(),
+<a href=#784 id=784 data-nosnippet>784</a>				) {
+<a href=#785 id=785 data-nosnippet>785</a>					<span class="kw">let </span>By = <span class="macro">format!</span>(
+<a href=#786 id=786 data-nosnippet>786</a>						<span class="string">"{}@{}"</span>,
+<a href=#787 id=787 data-nosnippet>787</a>						Nodes[Parent].Name,
+<a href=#788 id=788 data-nosnippet>788</a>						Nodes[Parent].Version.as_deref().unwrap_or(<span class="string">"?"</span>)
+<a href=#789 id=789 data-nosnippet>789</a>					);
+<a href=#790 id=790 data-nosnippet>790</a>
+<a href=#791 id=791 data-nosnippet>791</a>					Warnings.push(Range_Warning(
+<a href=#792 id=792 data-nosnippet>792</a>						<span class="kw-2">&amp;</span>Demand.Name,
+<a href=#793 id=793 data-nosnippet>793</a>						<span class="kw-2">&amp;</span>Demand.Range,
+<a href=#794 id=794 data-nosnippet>794</a>						<span class="kw-2">&amp;</span>Nodes[Demand.Child].Version,
+<a href=#795 id=795 data-nosnippet>795</a>						<span class="kw-2">&amp;</span>By,
+<a href=#796 id=796 data-nosnippet>796</a>					));
+<a href=#797 id=797 data-nosnippet>797</a>				}
+<a href=#798 id=798 data-nosnippet>798</a>			},
+<a href=#799 id=799 data-nosnippet>799</a>		}
+<a href=#800 id=800 data-nosnippet>800</a>	}
+<a href=#801 id=801 data-nosnippet>801</a>
+<a href=#802 id=802 data-nosnippet>802</a>	<span class="kw">let </span><span class="kw-2">mut </span>Packages:Vec&lt;Placement&gt; = Vec::with_capacity(Placements.len());
+<a href=#803 id=803 data-nosnippet>803</a>
+<a href=#804 id=804 data-nosnippet>804</a>	<span class="kw">for </span>(Target, Child) <span class="kw">in </span><span class="kw-2">&amp;</span>Placements {
+<a href=#805 id=805 data-nosnippet>805</a>		<span class="kw">let </span>Node = <span class="kw-2">&amp;</span>Nodes[<span class="kw-2">*</span>Child];
+<a href=#806 id=806 data-nosnippet>806</a>
+<a href=#807 id=807 data-nosnippet>807</a>		Packages.push(Placement {
+<a href=#808 id=808 data-nosnippet>808</a>			Target:Target.clone(),
+<a href=#809 id=809 data-nosnippet>809</a>
+<a href=#810 id=810 data-nosnippet>810</a>			Directory:Node.Directory.clone(),
+<a href=#811 id=811 data-nosnippet>811</a>
+<a href=#812 id=812 data-nosnippet>812</a>			Name:Node.Name.clone(),
+<a href=#813 id=813 data-nosnippet>813</a>
+<a href=#814 id=814 data-nosnippet>814</a>			Package:Node.Package.clone(),
+<a href=#815 id=815 data-nosnippet>815</a>
+<a href=#816 id=816 data-nosnippet>816</a>			Version:Node.Version.clone(),
+<a href=#817 id=817 data-nosnippet>817</a>		});
+<a href=#818 id=818 data-nosnippet>818</a>	}
+<a href=#819 id=819 data-nosnippet>819</a>
+<a href=#820 id=820 data-nosnippet>820</a>	Resolved { Packages, Missing, Warnings, Ambiguous }
+<a href=#821 id=821 data-nosnippet>821</a>}
+<a href=#822 id=822 data-nosnippet>822</a>
+<a href=#823 id=823 data-nosnippet>823</a><span class="doccomment">/// Intern one candidate as a package instance, reporting its engine and peer
+<a href=#824 id=824 data-nosnippet>824</a>/// warnings once, and queue its dependencies for expansion.
+<a href=#825 id=825 data-nosnippet>825</a></span><span class="kw">fn </span>Intern(
+<a href=#826 id=826 data-nosnippet>826</a>	Candidate:Candidate,
+<a href=#827 id=827 data-nosnippet>827</a>
+<a href=#828 id=828 data-nosnippet>828</a>	Name:<span class="kw-2">&amp;</span>str,
+<a href=#829 id=829 data-nosnippet>829</a>
+<a href=#830 id=830 data-nosnippet>830</a>	Roots:<span class="kw-2">&amp;</span>[PathBuf],
+<a href=#831 id=831 data-nosnippet>831</a>
+<a href=#832 id=832 data-nosnippet>832</a>	Nodes:<span class="kw-2">&amp;mut </span>Vec&lt;Node&gt;,
+<a href=#833 id=833 data-nosnippet>833</a>
+<a href=#834 id=834 data-nosnippet>834</a>	Warnings:<span class="kw-2">&amp;mut </span>Vec&lt;String&gt;,
+<a href=#835 id=835 data-nosnippet>835</a>
+<a href=#836 id=836 data-nosnippet>836</a>	Pending:<span class="kw-2">&amp;mut </span>Vec&lt;usize&gt;,
+<a href=#837 id=837 data-nosnippet>837</a>
+<a href=#838 id=838 data-nosnippet>838</a>	Node_Version:<span class="kw-2">&amp;mut </span><span class="prelude-ty">Option</span>&lt;<span class="prelude-ty">Option</span>&lt;String&gt;&gt;,
+<a href=#839 id=839 data-nosnippet>839</a>
+<a href=#840 id=840 data-nosnippet>840</a>	Npm_Version:<span class="kw-2">&amp;mut </span><span class="prelude-ty">Option</span>&lt;<span class="prelude-ty">Option</span>&lt;String&gt;&gt;,
+<a href=#841 id=841 data-nosnippet>841</a>) -&gt; usize {
+<a href=#842 id=842 data-nosnippet>842</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Index) = Nodes
+<a href=#843 id=843 data-nosnippet>843</a>		.iter()
+<a href=#844 id=844 data-nosnippet>844</a>		.position(|Each| Each.RealDirectory == Candidate.RealDirectory)
+<a href=#845 id=845 data-nosnippet>845</a>	{
+<a href=#846 id=846 data-nosnippet>846</a>		<span class="kw">return </span>Index;
+<a href=#847 id=847 data-nosnippet>847</a>	}
+<a href=#848 id=848 data-nosnippet>848</a>
+<a href=#849 id=849 data-nosnippet>849</a>	<span class="kw">let </span><span class="kw-2">mut </span>Dependencies:Vec&lt;Edge&gt; = Vec::new();
+<a href=#850 id=850 data-nosnippet>850</a>
+<a href=#851 id=851 data-nosnippet>851</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Parsed) = <span class="kw-2">&amp;</span>Candidate.Manifest {
+<a href=#852 id=852 data-nosnippet>852</a>		<span class="comment">// Engine mismatches and missing required peers are warnings, not
+<a href=#853 id=853 data-nosnippet>853</a>		// placement failures: npm reports `EBADENGINE`/peer warnings and
+<a href=#854 id=854 data-nosnippet>854</a>		// still installs the package.
+<a href=#855 id=855 data-nosnippet>855</a>		</span><span class="kw">if </span>Engines::Declares(Parsed) {
+<a href=#856 id=856 data-nosnippet>856</a>			<span class="kw">let </span>Node = <span class="kw">match </span>Engines::Declares_Node(Parsed) {
+<a href=#857 id=857 data-nosnippet>857</a>				<span class="bool-val">true </span>=&gt; {
+<a href=#858 id=858 data-nosnippet>858</a>					Node_Version.get_or_insert_with(Engines::Host_Node).clone()
+<a href=#859 id=859 data-nosnippet>859</a>				},
+<a href=#860 id=860 data-nosnippet>860</a>
+<a href=#861 id=861 data-nosnippet>861</a>				<span class="bool-val">false </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#862 id=862 data-nosnippet>862</a>			};
+<a href=#863 id=863 data-nosnippet>863</a>
+<a href=#864 id=864 data-nosnippet>864</a>			<span class="kw">let </span>Npm = <span class="kw">match </span>Engines::Declares_Npm(Parsed) {
+<a href=#865 id=865 data-nosnippet>865</a>				<span class="bool-val">true </span>=&gt; {
+<a href=#866 id=866 data-nosnippet>866</a>					Npm_Version.get_or_insert_with(Engines::Host_Npm).clone()
+<a href=#867 id=867 data-nosnippet>867</a>				},
+<a href=#868 id=868 data-nosnippet>868</a>
+<a href=#869 id=869 data-nosnippet>869</a>				<span class="bool-val">false </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#870 id=870 data-nosnippet>870</a>			};
+<a href=#871 id=871 data-nosnippet>871</a>
+<a href=#872 id=872 data-nosnippet>872</a>			<span class="kw">for </span>Warning <span class="kw">in
+<a href=#873 id=873 data-nosnippet>873</a>				</span>Engines::Check(Parsed, Node.as_deref(), Npm.as_deref())
+<a href=#874 id=874 data-nosnippet>874</a>			{
+<a href=#875 id=875 data-nosnippet>875</a>				Warnings.push(<span class="macro">format!</span>(<span class="string">"package {Name} {Warning}"</span>));
+<a href=#876 id=876 data-nosnippet>876</a>			}
+<a href=#877 id=877 data-nosnippet>877</a>		}
+<a href=#878 id=878 data-nosnippet>878</a>
+<a href=#879 id=879 data-nosnippet>879</a>		<span class="kw">for </span>Warning <span class="kw">in </span>Peers::Warnings(Parsed, <span class="kw-2">&amp;</span>Candidate.RealDirectory, Roots)
+<a href=#880 id=880 data-nosnippet>880</a>		{
+<a href=#881 id=881 data-nosnippet>881</a>			Warnings.push(<span class="macro">format!</span>(<span class="string">"package {Name} {Warning}"</span>));
+<a href=#882 id=882 data-nosnippet>882</a>		}
+<a href=#883 id=883 data-nosnippet>883</a>
+<a href=#884 id=884 data-nosnippet>884</a>		<span class="comment">// The package's own runtime dependencies join the closure; its
+<a href=#885 id=885 data-nosnippet>885</a>		// optional dependencies join only when they resolve for this host.
+<a href=#886 id=886 data-nosnippet>886</a>		// The shared manifest reader keeps `dependencies` first so a name
+<a href=#887 id=887 data-nosnippet>887</a>		// present in both stays required.
+<a href=#888 id=888 data-nosnippet>888</a>		</span>Dependencies = <span class="kw">crate</span>::Modules::Manifest::Dependencies(Parsed);
+<a href=#889 id=889 data-nosnippet>889</a>	}
+<a href=#890 id=890 data-nosnippet>890</a>
+<a href=#891 id=891 data-nosnippet>891</a>	<span class="kw">let </span>Index = Nodes.len();
+<a href=#892 id=892 data-nosnippet>892</a>
+<a href=#893 id=893 data-nosnippet>893</a>	<span class="kw">let </span>Package = Candidate
+<a href=#894 id=894 data-nosnippet>894</a>		.Manifest
+<a href=#895 id=895 data-nosnippet>895</a>		.as_ref()
+<a href=#896 id=896 data-nosnippet>896</a>		.and_then(
+<a href=#897 id=897 data-nosnippet>897</a>			|Parsed| <span class="macro">R!</span>(Parsed |&gt; Key(<span class="string">"name"</span>) |&gt; Texted |&gt; Map(str::to_string)),
+<a href=#898 id=898 data-nosnippet>898</a>		)
+<a href=#899 id=899 data-nosnippet>899</a>		.unwrap_or_else(|| Name.to_string());
+<a href=#900 id=900 data-nosnippet>900</a>
+<a href=#901 id=901 data-nosnippet>901</a>	Nodes.push(Node {
+<a href=#902 id=902 data-nosnippet>902</a>		Name:Name.to_string(),
+<a href=#903 id=903 data-nosnippet>903</a>
+<a href=#904 id=904 data-nosnippet>904</a>		Package,
+<a href=#905 id=905 data-nosnippet>905</a>
+<a href=#906 id=906 data-nosnippet>906</a>		Directory:Candidate.Directory,
+<a href=#907 id=907 data-nosnippet>907</a>
+<a href=#908 id=908 data-nosnippet>908</a>		RealDirectory:Candidate.RealDirectory,
+<a href=#909 id=909 data-nosnippet>909</a>
+<a href=#910 id=910 data-nosnippet>910</a>		Version:Candidate.Version,
+<a href=#911 id=911 data-nosnippet>911</a>
+<a href=#912 id=912 data-nosnippet>912</a>		Root:Candidate.Root,
+<a href=#913 id=913 data-nosnippet>913</a>
+<a href=#914 id=914 data-nosnippet>914</a>		Dependencies,
+<a href=#915 id=915 data-nosnippet>915</a>	});
+<a href=#916 id=916 data-nosnippet>916</a>
+<a href=#917 id=917 data-nosnippet>917</a>	Pending.push(Index);
+<a href=#918 id=918 data-nosnippet>918</a>
+<a href=#919 id=919 data-nosnippet>919</a>	Index
+<a href=#920 id=920 data-nosnippet>920</a>}
+<a href=#921 id=921 data-nosnippet>921</a>
+<a href=#922 id=922 data-nosnippet>922</a><span class="doccomment">/// Resolve one requirement to an installed candidate. A pnpm virtual-store
+<a href=#923 id=923 data-nosnippet>923</a>/// sibling of the requiring package wins when it satisfies the range; a
+<a href=#924 id=924 data-nosnippet>924</a>/// workspace-root candidate wins over the virtual store when it satisfies;
+<a href=#925 id=925 data-nosnippet>925</a>/// otherwise the highest satisfying installed version is chosen. When no
+<a href=#926 id=926 data-nosnippet>926</a>/// installed version satisfies the range the local sibling (if any), then the
+<a href=#927 id=927 data-nosnippet>927</a>/// workspace-root version, then the highest candidate is returned so the
+<a href=#928 id=928 data-nosnippet>928</a>/// caller can still place something and report the mismatch.
+<a href=#929 id=929 data-nosnippet>929</a></span><span class="kw">fn </span>Choose(
+<a href=#930 id=930 data-nosnippet>930</a>	Name:<span class="kw-2">&amp;</span>str,
+<a href=#931 id=931 data-nosnippet>931</a>
+<a href=#932 id=932 data-nosnippet>932</a>	Range:<span class="kw-2">&amp;</span>str,
+<a href=#933 id=933 data-nosnippet>933</a>
+<a href=#934 id=934 data-nosnippet>934</a>	Parent:<span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>Path&gt;,
+<a href=#935 id=935 data-nosnippet>935</a>
+<a href=#936 id=936 data-nosnippet>936</a>	Catalog:<span class="kw-2">&amp;mut </span>Catalog,
+<a href=#937 id=937 data-nosnippet>937</a>) -&gt; <span class="prelude-ty">Option</span>&lt;Candidate&gt; {
+<a href=#938 id=938 data-nosnippet>938</a>	<span class="kw">let </span>Range = Semver::Normalize_Range(Range);
+<a href=#939 id=939 data-nosnippet>939</a>
+<a href=#940 id=940 data-nosnippet>940</a>	<span class="kw">let </span><span class="kw-2">mut </span>Local:<span class="prelude-ty">Option</span>&lt;Candidate&gt; = <span class="prelude-val">None</span>;
+<a href=#941 id=941 data-nosnippet>941</a>
+<a href=#942 id=942 data-nosnippet>942</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Parent) = Parent {
+<a href=#943 id=943 data-nosnippet>943</a>		<span class="kw">if let </span><span class="prelude-val">Some</span>(Directory) = ResolveFrom(Parent, Name) {
+<a href=#944 id=944 data-nosnippet>944</a>			<span class="kw">if let </span><span class="prelude-val">Some</span>(Candidate) = Candidate_At(Directory, <span class="bool-val">false</span>) {
+<a href=#945 id=945 data-nosnippet>945</a>				<span class="kw">if </span>Semver::Accepts(<span class="kw-2">&amp;</span>Range, Candidate.Version.as_deref()) {
+<a href=#946 id=946 data-nosnippet>946</a>					<span class="kw">return </span><span class="prelude-val">Some</span>(Candidate);
+<a href=#947 id=947 data-nosnippet>947</a>				}
+<a href=#948 id=948 data-nosnippet>948</a>
+<a href=#949 id=949 data-nosnippet>949</a>				Local = <span class="prelude-val">Some</span>(Candidate);
+<a href=#950 id=950 data-nosnippet>950</a>			}
+<a href=#951 id=951 data-nosnippet>951</a>		}
+<a href=#952 id=952 data-nosnippet>952</a>	}
+<a href=#953 id=953 data-nosnippet>953</a>
+<a href=#954 id=954 data-nosnippet>954</a>	<span class="kw">let </span>All = Catalog.Of(Name);
+<a href=#955 id=955 data-nosnippet>955</a>
+<a href=#956 id=956 data-nosnippet>956</a>	<span class="kw">let </span>Satisfying:Vec&lt;<span class="kw-2">&amp;</span>Candidate&gt; = All
+<a href=#957 id=957 data-nosnippet>957</a>		.iter()
+<a href=#958 id=958 data-nosnippet>958</a>		.filter(|Each| Semver::Accepts(<span class="kw-2">&amp;</span>Range, Each.Version.as_deref()))
+<a href=#959 id=959 data-nosnippet>959</a>		.collect();
+<a href=#960 id=960 data-nosnippet>960</a>
+<a href=#961 id=961 data-nosnippet>961</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Best) = Pick(<span class="kw-2">&amp;</span>Range, <span class="kw-2">&amp;</span>Satisfying) {
+<a href=#962 id=962 data-nosnippet>962</a>		<span class="kw">return </span><span class="prelude-val">Some</span>((<span class="kw-2">*</span>Best).clone());
+<a href=#963 id=963 data-nosnippet>963</a>	}
+<a href=#964 id=964 data-nosnippet>964</a>
+<a href=#965 id=965 data-nosnippet>965</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Local) = Local {
+<a href=#966 id=966 data-nosnippet>966</a>		<span class="kw">return </span><span class="prelude-val">Some</span>(Local);
+<a href=#967 id=967 data-nosnippet>967</a>	}
+<a href=#968 id=968 data-nosnippet>968</a>
+<a href=#969 id=969 data-nosnippet>969</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Root) = All.iter().find(|Each| Each.Root) {
+<a href=#970 id=970 data-nosnippet>970</a>		<span class="kw">return </span><span class="prelude-val">Some</span>((<span class="kw-2">*</span>Root).clone());
+<a href=#971 id=971 data-nosnippet>971</a>	}
+<a href=#972 id=972 data-nosnippet>972</a>
+<a href=#973 id=973 data-nosnippet>973</a>	All.iter()
+<a href=#974 id=974 data-nosnippet>974</a>		.max_by(|A, B| {
+<a href=#975 id=975 data-nosnippet>975</a>			Semver::Version_Order(
+<a href=#976 id=976 data-nosnippet>976</a>				A.Version.as_deref().unwrap_or(<span class="string">""</span>),
+<a href=#977 id=977 data-nosnippet>977</a>				B.Version.as_deref().unwrap_or(<span class="string">""</span>),
+<a href=#978 id=978 data-nosnippet>978</a>			)
+<a href=#979 id=979 data-nosnippet>979</a>		})
+<a href=#980 id=980 data-nosnippet>980</a>		.cloned()
+<a href=#981 id=981 data-nosnippet>981</a>}
+<a href=#982 id=982 data-nosnippet>982</a>
+<a href=#983 id=983 data-nosnippet>983</a><span class="doccomment">/// Pick the best candidate among those that satisfy the range: an exact
+<a href=#984 id=984 data-nosnippet>984</a>/// version pin first, then the workspace-root link, then the highest version.
+<a href=#985 id=985 data-nosnippet>985</a></span><span class="kw">fn </span>Pick&lt;<span class="lifetime">'a</span>&gt;(Range:<span class="kw-2">&amp;</span>str, Candidates:<span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span><span class="lifetime">'a </span>Candidate]) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>Candidate&gt; {
+<a href=#986 id=986 data-nosnippet>986</a>	<span class="kw">if </span>Candidates.is_empty() {
+<a href=#987 id=987 data-nosnippet>987</a>		<span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#988 id=988 data-nosnippet>988</a>	}
+<a href=#989 id=989 data-nosnippet>989</a>
+<a href=#990 id=990 data-nosnippet>990</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Exact) = Candidates.iter().find(|Each| {
+<a href=#991 id=991 data-nosnippet>991</a>		Each.Version
+<a href=#992 id=992 data-nosnippet>992</a>			.as_deref()
+<a href=#993 id=993 data-nosnippet>993</a>			.is_some_and(|Version| Semver::Exact_Pin(Range, Version))
+<a href=#994 id=994 data-nosnippet>994</a>	}) {
+<a href=#995 id=995 data-nosnippet>995</a>		<span class="kw">return </span><span class="prelude-val">Some</span>(<span class="kw-2">*</span>Exact);
+<a href=#996 id=996 data-nosnippet>996</a>	}
+<a href=#997 id=997 data-nosnippet>997</a>
+<a href=#998 id=998 data-nosnippet>998</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Root) = Candidates.iter().find(|Each| Each.Root) {
+<a href=#999 id=999 data-nosnippet>999</a>		<span class="kw">return </span><span class="prelude-val">Some</span>(<span class="kw-2">*</span>Root);
+<a href=#1000 id=1000 data-nosnippet>1000</a>	}
+<a href=#1001 id=1001 data-nosnippet>1001</a>
+<a href=#1002 id=1002 data-nosnippet>1002</a>	Candidates
+<a href=#1003 id=1003 data-nosnippet>1003</a>		.iter()
+<a href=#1004 id=1004 data-nosnippet>1004</a>		.max_by(|A, B| {
+<a href=#1005 id=1005 data-nosnippet>1005</a>			Semver::Version_Order(
+<a href=#1006 id=1006 data-nosnippet>1006</a>				A.Version.as_deref().unwrap_or(<span class="string">""</span>),
+<a href=#1007 id=1007 data-nosnippet>1007</a>				B.Version.as_deref().unwrap_or(<span class="string">""</span>),
+<a href=#1008 id=1008 data-nosnippet>1008</a>			)
+<a href=#1009 id=1009 data-nosnippet>1009</a>		})
+<a href=#1010 id=1010 data-nosnippet>1010</a>		.copied()
+<a href=#1011 id=1011 data-nosnippet>1011</a>}
+<a href=#1012 id=1012 data-nosnippet>1012</a>
+<a href=#1013 id=1013 data-nosnippet>1013</a><span class="doccomment">/// Whether candidate `A` is a better hoisted version for `Name` than `B`:
+<a href=#1014 id=1014 data-nosnippet>1014</a>/// shared top-level requirements first, then scoped top-level requirements,
+<a href=#1015 id=1015 data-nosnippet>1015</a>/// then all demands, then the workspace-root link, then the higher version.
+<a href=#1016 id=1016 data-nosnippet>1016</a></span><span class="kw">fn </span>Better(
+<a href=#1017 id=1017 data-nosnippet>1017</a>	A:usize,
+<a href=#1018 id=1018 data-nosnippet>1018</a>
+<a href=#1019 id=1019 data-nosnippet>1019</a>	B:usize,
+<a href=#1020 id=1020 data-nosnippet>1020</a>
+<a href=#1021 id=1021 data-nosnippet>1021</a>	Name:<span class="kw-2">&amp;</span>str,
+<a href=#1022 id=1022 data-nosnippet>1022</a>
+<a href=#1023 id=1023 data-nosnippet>1023</a>	Demands:<span class="kw-2">&amp;</span>[Demand],
+<a href=#1024 id=1024 data-nosnippet>1024</a>
+<a href=#1025 id=1025 data-nosnippet>1025</a>	Nodes:<span class="kw-2">&amp;</span>[Node],
+<a href=#1026 id=1026 data-nosnippet>1026</a>) -&gt; bool {
+<a href=#1027 id=1027 data-nosnippet>1027</a>	<span class="kw">let </span>Score = |Child:usize| -&gt; (usize, usize, usize) {
+<a href=#1028 id=1028 data-nosnippet>1028</a>		(
+<a href=#1029 id=1029 data-nosnippet>1029</a>			Demands
+<a href=#1030 id=1030 data-nosnippet>1030</a>				.iter()
+<a href=#1031 id=1031 data-nosnippet>1031</a>				.filter(|Each| {
+<a href=#1032 id=1032 data-nosnippet>1032</a>					Each.Name == Name
+<a href=#1033 id=1033 data-nosnippet>1033</a>						&amp;&amp; Each.Parent.is_none()
+<a href=#1034 id=1034 data-nosnippet>1034</a>						&amp;&amp; Each.Scope.is_none()
+<a href=#1035 id=1035 data-nosnippet>1035</a>						&amp;&amp; Each.Child == Child
+<a href=#1036 id=1036 data-nosnippet>1036</a>				})
+<a href=#1037 id=1037 data-nosnippet>1037</a>				.count(),
+<a href=#1038 id=1038 data-nosnippet>1038</a>			Demands
+<a href=#1039 id=1039 data-nosnippet>1039</a>				.iter()
+<a href=#1040 id=1040 data-nosnippet>1040</a>				.filter(|Each| {
+<a href=#1041 id=1041 data-nosnippet>1041</a>					Each.Name == Name
+<a href=#1042 id=1042 data-nosnippet>1042</a>						&amp;&amp; Each.Parent.is_none()
+<a href=#1043 id=1043 data-nosnippet>1043</a>						&amp;&amp; Each.Child == Child
+<a href=#1044 id=1044 data-nosnippet>1044</a>				})
+<a href=#1045 id=1045 data-nosnippet>1045</a>				.count(),
+<a href=#1046 id=1046 data-nosnippet>1046</a>			Demands
+<a href=#1047 id=1047 data-nosnippet>1047</a>				.iter()
+<a href=#1048 id=1048 data-nosnippet>1048</a>				.filter(|Each| Each.Name == Name &amp;&amp; Each.Child == Child)
+<a href=#1049 id=1049 data-nosnippet>1049</a>				.count(),
+<a href=#1050 id=1050 data-nosnippet>1050</a>		)
+<a href=#1051 id=1051 data-nosnippet>1051</a>	};
+<a href=#1052 id=1052 data-nosnippet>1052</a>
+<a href=#1053 id=1053 data-nosnippet>1053</a>	<span class="kw">let </span>(AShared, ATop, ATotal) = Score(A);
+<a href=#1054 id=1054 data-nosnippet>1054</a>
+<a href=#1055 id=1055 data-nosnippet>1055</a>	<span class="kw">let </span>(BShared, BTop, BTotal) = Score(B);
+<a href=#1056 id=1056 data-nosnippet>1056</a>
+<a href=#1057 id=1057 data-nosnippet>1057</a>	<span class="kw">if </span>AShared != BShared {
+<a href=#1058 id=1058 data-nosnippet>1058</a>		<span class="kw">return </span>AShared &gt; BShared;
+<a href=#1059 id=1059 data-nosnippet>1059</a>	}
+<a href=#1060 id=1060 data-nosnippet>1060</a>
+<a href=#1061 id=1061 data-nosnippet>1061</a>	<span class="kw">if </span>ATop != BTop {
+<a href=#1062 id=1062 data-nosnippet>1062</a>		<span class="kw">return </span>ATop &gt; BTop;
+<a href=#1063 id=1063 data-nosnippet>1063</a>	}
+<a href=#1064 id=1064 data-nosnippet>1064</a>
+<a href=#1065 id=1065 data-nosnippet>1065</a>	<span class="kw">if </span>ATotal != BTotal {
+<a href=#1066 id=1066 data-nosnippet>1066</a>		<span class="kw">return </span>ATotal &gt; BTotal;
+<a href=#1067 id=1067 data-nosnippet>1067</a>	}
+<a href=#1068 id=1068 data-nosnippet>1068</a>
+<a href=#1069 id=1069 data-nosnippet>1069</a>	<span class="kw">if </span>Nodes[A].Root != Nodes[B].Root {
+<a href=#1070 id=1070 data-nosnippet>1070</a>		<span class="kw">return </span>Nodes[A].Root;
+<a href=#1071 id=1071 data-nosnippet>1071</a>	}
+<a href=#1072 id=1072 data-nosnippet>1072</a>
+<a href=#1073 id=1073 data-nosnippet>1073</a>	<span class="kw">match </span>Semver::Version_Order(
+<a href=#1074 id=1074 data-nosnippet>1074</a>		Nodes[A].Version.as_deref().unwrap_or(<span class="string">""</span>),
+<a href=#1075 id=1075 data-nosnippet>1075</a>		Nodes[B].Version.as_deref().unwrap_or(<span class="string">""</span>),
+<a href=#1076 id=1076 data-nosnippet>1076</a>	) {
+<a href=#1077 id=1077 data-nosnippet>1077</a>		std::cmp::Ordering::Greater =&gt; <span class="bool-val">true</span>,
+<a href=#1078 id=1078 data-nosnippet>1078</a>
+<a href=#1079 id=1079 data-nosnippet>1079</a>		std::cmp::Ordering::Less =&gt; <span class="bool-val">false</span>,
+<a href=#1080 id=1080 data-nosnippet>1080</a>
+<a href=#1081 id=1081 data-nosnippet>1081</a>		std::cmp::Ordering::Equal =&gt; Nodes[A].Directory &lt; Nodes[B].Directory,
+<a href=#1082 id=1082 data-nosnippet>1082</a>	}
+<a href=#1083 id=1083 data-nosnippet>1083</a>}
+<a href=#1084 id=1084 data-nosnippet>1084</a>
+<a href=#1085 id=1085 data-nosnippet>1085</a><span class="doccomment">/// The node Node-style resolution from the placed directory `From` reaches
+<a href=#1086 id=1086 data-nosnippet>1086</a>/// for the bare specifier `Name`, among the planned placements: the nearest
+<a href=#1087 id=1087 data-nosnippet>1087</a>/// `&lt;ancestor&gt;/node_modules/&lt;Name&gt;` (including the virtual-store-style
+<a href=#1088 id=1088 data-nosnippet>1088</a>/// sibling when an ancestor is itself a `node_modules` directory). Returns the
+<a href=#1089 id=1089 data-nosnippet>1089</a>/// reached target path and node index.
+<a href=#1090 id=1090 data-nosnippet>1090</a></span><span class="kw">fn </span>Resolve_Placed&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#1091 id=1091 data-nosnippet>1091</a>	From:<span class="kw-2">&amp;</span>Path,
+<a href=#1092 id=1092 data-nosnippet>1092</a>
+<a href=#1093 id=1093 data-nosnippet>1093</a>	Name:<span class="kw-2">&amp;</span>str,
+<a href=#1094 id=1094 data-nosnippet>1094</a>
+<a href=#1095 id=1095 data-nosnippet>1095</a>	Placements:<span class="kw-2">&amp;</span><span class="lifetime">'a </span>BTreeMap&lt;PathBuf, usize&gt;,
+<a href=#1096 id=1096 data-nosnippet>1096</a>) -&gt; <span class="prelude-ty">Option</span>&lt;(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>PathBuf, usize)&gt; {
+<a href=#1097 id=1097 data-nosnippet>1097</a>	<span class="kw">let </span><span class="kw-2">mut </span>Cursor = <span class="prelude-val">Some</span>(From);
+<a href=#1098 id=1098 data-nosnippet>1098</a>
+<a href=#1099 id=1099 data-nosnippet>1099</a>	<span class="kw">while let </span><span class="prelude-val">Some</span>(Directory) = Cursor {
+<a href=#1100 id=1100 data-nosnippet>1100</a>		<span class="kw">if let </span><span class="prelude-val">Some</span>((Target, Node)) =
+<a href=#1101 id=1101 data-nosnippet>1101</a>			Placements.get_key_value(<span class="kw-2">&amp;</span>Directory.join(<span class="string">"node_modules"</span>).join(Name))
+<a href=#1102 id=1102 data-nosnippet>1102</a>		{
+<a href=#1103 id=1103 data-nosnippet>1103</a>			<span class="kw">return </span><span class="prelude-val">Some</span>((Target, <span class="kw-2">*</span>Node));
+<a href=#1104 id=1104 data-nosnippet>1104</a>		}
+<a href=#1105 id=1105 data-nosnippet>1105</a>
+<a href=#1106 id=1106 data-nosnippet>1106</a>		<span class="kw">if </span>Directory.file_name().and_then(|Each| Each.to_str())
+<a href=#1107 id=1107 data-nosnippet>1107</a>			== <span class="prelude-val">Some</span>(<span class="string">"node_modules"</span>)
+<a href=#1108 id=1108 data-nosnippet>1108</a>		{
+<a href=#1109 id=1109 data-nosnippet>1109</a>			<span class="kw">if let </span><span class="prelude-val">Some</span>((Target, Node)) =
+<a href=#1110 id=1110 data-nosnippet>1110</a>				Placements.get_key_value(<span class="kw-2">&amp;</span>Directory.join(Name))
+<a href=#1111 id=1111 data-nosnippet>1111</a>			{
+<a href=#1112 id=1112 data-nosnippet>1112</a>				<span class="kw">return </span><span class="prelude-val">Some</span>((Target, <span class="kw-2">*</span>Node));
+<a href=#1113 id=1113 data-nosnippet>1113</a>			}
+<a href=#1114 id=1114 data-nosnippet>1114</a>		}
+<a href=#1115 id=1115 data-nosnippet>1115</a>
+<a href=#1116 id=1116 data-nosnippet>1116</a>		Cursor = Directory.parent();
+<a href=#1117 id=1117 data-nosnippet>1117</a>	}
+<a href=#1118 id=1118 data-nosnippet>1118</a>
+<a href=#1119 id=1119 data-nosnippet>1119</a>	<span class="prelude-val">None
+<a href=#1120 id=1120 data-nosnippet>1120</a></span>}
+<a href=#1121 id=1121 data-nosnippet>1121</a>
+<a href=#1122 id=1122 data-nosnippet>1122</a><span class="doccomment">/// Whether any runtime JavaScript file of an installed package loads the
+<a href=#1123 id=1123 data-nosnippet>1123</a>/// extension API (`vscode`) through `require`/`import`. Such a package must be
+<a href=#1124 id=1124 data-nosnippet>1124</a>/// placed inside each consuming extension's own directory: the extension host
+<a href=#1125 id=1125 data-nosnippet>1125</a>/// resolves the owning extension from the requiring file's path, and a hoisted
+<a href=#1126 id=1126 data-nosnippet>1126</a>/// shared copy is attributed to `nullExtensionDescription`.
+<a href=#1127 id=1127 data-nosnippet>1127</a></span><span class="kw">fn </span>Requires_VSCode(Directory:<span class="kw-2">&amp;</span>Path) -&gt; bool {
+<a href=#1128 id=1128 data-nosnippet>1128</a>	<span class="kw">fn </span>Scan(Path:<span class="kw-2">&amp;</span>Path, Depth:usize) -&gt; bool {
+<a href=#1129 id=1129 data-nosnippet>1129</a>		<span class="kw">if </span>Depth &gt; <span class="number">12 </span>{
+<a href=#1130 id=1130 data-nosnippet>1130</a>			<span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#1131 id=1131 data-nosnippet>1131</a>		}
+<a href=#1132 id=1132 data-nosnippet>1132</a>
+<a href=#1133 id=1133 data-nosnippet>1133</a>		<span class="kw">let </span><span class="prelude-val">Ok</span>(Entries) = std::fs::read_dir(Path) <span class="kw">else </span>{
+<a href=#1134 id=1134 data-nosnippet>1134</a>			<span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#1135 id=1135 data-nosnippet>1135</a>		};
+<a href=#1136 id=1136 data-nosnippet>1136</a>
+<a href=#1137 id=1137 data-nosnippet>1137</a>		<span class="kw">for </span>Entry <span class="kw">in </span>Entries.flatten() {
+<a href=#1138 id=1138 data-nosnippet>1138</a>			<span class="kw">let </span><span class="prelude-val">Ok</span>(FileType) = Entry.file_type() <span class="kw">else </span>{
+<a href=#1139 id=1139 data-nosnippet>1139</a>				<span class="kw">continue</span>;
+<a href=#1140 id=1140 data-nosnippet>1140</a>			};
+<a href=#1141 id=1141 data-nosnippet>1141</a>
+<a href=#1142 id=1142 data-nosnippet>1142</a>			<span class="kw">let </span>Name = Entry.file_name().to_string_lossy().to_ascii_lowercase();
+<a href=#1143 id=1143 data-nosnippet>1143</a>
+<a href=#1144 id=1144 data-nosnippet>1144</a>			<span class="kw">if </span>FileType.is_dir() {
+<a href=#1145 id=1145 data-nosnippet>1145</a>				<span class="kw">if </span><span class="macro">matches!</span>(
+<a href=#1146 id=1146 data-nosnippet>1146</a>					Name.as_str(),
+<a href=#1147 id=1147 data-nosnippet>1147</a>					<span class="string">"node_modules" </span>| <span class="string">".git" </span>| <span class="string">"test" </span>| <span class="string">"tests" </span>| <span class="string">"__tests__"
+<a href=#1148 id=1148 data-nosnippet>1148</a>				</span>) {
+<a href=#1149 id=1149 data-nosnippet>1149</a>					<span class="kw">continue</span>;
+<a href=#1150 id=1150 data-nosnippet>1150</a>				}
+<a href=#1151 id=1151 data-nosnippet>1151</a>
+<a href=#1152 id=1152 data-nosnippet>1152</a>				<span class="kw">if </span>Scan(<span class="kw-2">&amp;</span>Entry.path(), Depth + <span class="number">1</span>) {
+<a href=#1153 id=1153 data-nosnippet>1153</a>					<span class="kw">return </span><span class="bool-val">true</span>;
+<a href=#1154 id=1154 data-nosnippet>1154</a>				}
+<a href=#1155 id=1155 data-nosnippet>1155</a>			} <span class="kw">else if </span>FileType.is_file()
+<a href=#1156 id=1156 data-nosnippet>1156</a>				&amp;&amp; (Name.ends_with(<span class="string">".js"</span>)
+<a href=#1157 id=1157 data-nosnippet>1157</a>					|| Name.ends_with(<span class="string">".cjs"</span>)
+<a href=#1158 id=1158 data-nosnippet>1158</a>					|| Name.ends_with(<span class="string">".mjs"</span>))
+<a href=#1159 id=1159 data-nosnippet>1159</a>				&amp;&amp; !Name.ends_with(<span class="string">".d.ts"</span>)
+<a href=#1160 id=1160 data-nosnippet>1160</a>			{
+<a href=#1161 id=1161 data-nosnippet>1161</a>				<span class="kw">let </span><span class="prelude-val">Ok</span>(Text) = std::fs::read_to_string(Entry.path()) <span class="kw">else </span>{
+<a href=#1162 id=1162 data-nosnippet>1162</a>					<span class="kw">continue</span>;
+<a href=#1163 id=1163 data-nosnippet>1163</a>				};
+<a href=#1164 id=1164 data-nosnippet>1164</a>
+<a href=#1165 id=1165 data-nosnippet>1165</a>				<span class="comment">// Cheap prefilter: a module that never spells `vscode` cannot
+<a href=#1166 id=1166 data-nosnippet>1166</a>				// import it. The decision itself is the shared OXC specifier
+<a href=#1167 id=1167 data-nosnippet>1167</a>				// walk, so comments, strings and reformatted imports cannot
+<a href=#1168 id=1168 data-nosnippet>1168</a>				// fake or hide the extension API edge.
+<a href=#1169 id=1169 data-nosnippet>1169</a>				</span><span class="kw">if </span>!Text.contains(<span class="string">"vscode"</span>) {
+<a href=#1170 id=1170 data-nosnippet>1170</a>					<span class="kw">continue</span>;
+<a href=#1171 id=1171 data-nosnippet>1171</a>				}
+<a href=#1172 id=1172 data-nosnippet>1172</a>
+<a href=#1173 id=1173 data-nosnippet>1173</a>				<span class="kw">if </span>Syntactic::TypeScript::Rewrite::Import_Specifier::Fn(
+<a href=#1174 id=1174 data-nosnippet>1174</a>					<span class="kw-2">&amp;</span>Text,
+<a href=#1175 id=1175 data-nosnippet>1175</a>					<span class="kw-2">&amp;</span>Entry.path(),
+<a href=#1176 id=1176 data-nosnippet>1176</a>				)
+<a href=#1177 id=1177 data-nosnippet>1177</a>				.iter()
+<a href=#1178 id=1178 data-nosnippet>1178</a>				.any(|Each| Each == <span class="string">"vscode"</span>)
+<a href=#1179 id=1179 data-nosnippet>1179</a>				{
+<a href=#1180 id=1180 data-nosnippet>1180</a>					<span class="kw">return </span><span class="bool-val">true</span>;
+<a href=#1181 id=1181 data-nosnippet>1181</a>				}
+<a href=#1182 id=1182 data-nosnippet>1182</a>			}
+<a href=#1183 id=1183 data-nosnippet>1183</a>		}
+<a href=#1184 id=1184 data-nosnippet>1184</a>
+<a href=#1185 id=1185 data-nosnippet>1185</a>		<span class="bool-val">false
+<a href=#1186 id=1186 data-nosnippet>1186</a>	</span>}
+<a href=#1187 id=1187 data-nosnippet>1187</a>
+<a href=#1188 id=1188 data-nosnippet>1188</a>	Scan(Directory, <span class="number">0</span>)
+<a href=#1189 id=1189 data-nosnippet>1189</a>}
+<a href=#1190 id=1190 data-nosnippet>1190</a>
+<a href=#1191 id=1191 data-nosnippet>1191</a><span class="doccomment">/// Whether an extension scope is one safe path segment under the extensions
+<a href=#1192 id=1192 data-nosnippet>1192</a>/// root.
+<a href=#1193 id=1193 data-nosnippet>1193</a></span><span class="kw">fn </span>Safe_Scope(Scope:<span class="kw-2">&amp;</span>str) -&gt; bool {
+<a href=#1194 id=1194 data-nosnippet>1194</a>	!Scope.is_empty()
+<a href=#1195 id=1195 data-nosnippet>1195</a>		&amp;&amp; Scope != <span class="string">"."
+<a href=#1196 id=1196 data-nosnippet>1196</a>		</span>&amp;&amp; Scope != <span class="string">".."
+<a href=#1197 id=1197 data-nosnippet>1197</a>		</span>&amp;&amp; !Scope.contains([<span class="string">'/'</span>, <span class="string">'\\'</span>, <span class="string">':'</span>, <span class="string">'\0'</span>])
+<a href=#1198 id=1198 data-nosnippet>1198</a>}
+<a href=#1199 id=1199 data-nosnippet>1199</a>
+<a href=#1200 id=1200 data-nosnippet>1200</a><span class="doccomment">/// The warning for a requirement no installed version satisfies.
+<a href=#1201 id=1201 data-nosnippet>1201</a></span><span class="kw">fn </span>Range_Warning(
+<a href=#1202 id=1202 data-nosnippet>1202</a>	Name:<span class="kw-2">&amp;</span>str,
+<a href=#1203 id=1203 data-nosnippet>1203</a>
+<a href=#1204 id=1204 data-nosnippet>1204</a>	Range:<span class="kw-2">&amp;</span>str,
+<a href=#1205 id=1205 data-nosnippet>1205</a>
+<a href=#1206 id=1206 data-nosnippet>1206</a>	Version:<span class="kw-2">&amp;</span><span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#1207 id=1207 data-nosnippet>1207</a>
+<a href=#1208 id=1208 data-nosnippet>1208</a>	By:<span class="kw-2">&amp;</span>str,
+<a href=#1209 id=1209 data-nosnippet>1209</a>) -&gt; String {
+<a href=#1210 id=1210 data-nosnippet>1210</a>	<span class="kw">let </span>Installed = <span class="kw">match </span>Version {
+<a href=#1211 id=1211 data-nosnippet>1211</a>		<span class="prelude-val">Some</span>(Version) =&gt; Version.clone(),
+<a href=#1212 id=1212 data-nosnippet>1212</a>
+<a href=#1213 id=1213 data-nosnippet>1213</a>		<span class="prelude-val">None </span>=&gt; String::from(<span class="string">"an unversioned package"</span>),
+<a href=#1214 id=1214 data-nosnippet>1214</a>	};
+<a href=#1215 id=1215 data-nosnippet>1215</a>
+<a href=#1216 id=1216 data-nosnippet>1216</a>	<span class="macro">format!</span>(
+<a href=#1217 id=1217 data-nosnippet>1217</a>		<span class="string">"package {Name}@{Range} required by {By} has no installed version \
+<a href=#1218 id=1218 data-nosnippet>1218</a>		 satisfying the range; using {Installed}"
+<a href=#1219 id=1219 data-nosnippet>1219</a>	</span>)
+<a href=#1220 id=1220 data-nosnippet>1220</a>}
+<a href=#1221 id=1221 data-nosnippet>1221</a>
+<a href=#1222 id=1222 data-nosnippet>1222</a><span class="doccomment">/// Whether a package's `os`/`cpu`/`libc` constraints accept the host.
+<a href=#1223 id=1223 data-nosnippet>1223</a></span><span class="kw">fn </span>HostCompatible(Manifest:<span class="kw-2">&amp;</span>serde_json::Value) -&gt; bool {
+<a href=#1224 id=1224 data-nosnippet>1224</a>	Constraint(Manifest, <span class="string">"os"</span>, <span class="kw">super</span>::Host_Platform::OS())
+<a href=#1225 id=1225 data-nosnippet>1225</a>		&amp;&amp; Constraint(Manifest, <span class="string">"cpu"</span>, <span class="kw">super</span>::Host_Platform::Architecture())
+<a href=#1226 id=1226 data-nosnippet>1226</a>		&amp;&amp; Constraint(Manifest, <span class="string">"libc"</span>, <span class="kw">super</span>::Host_Platform::Libc())
+<a href=#1227 id=1227 data-nosnippet>1227</a>}
+<a href=#1228 id=1228 data-nosnippet>1228</a>
+<a href=#1229 id=1229 data-nosnippet>1229</a><span class="doccomment">/// Node's package constraint rule: a positive list must match at least one
+<a href=#1230 id=1230 data-nosnippet>1230</a>/// entry, and any `!`-prefixed entry that matches rejects the host.
+<a href=#1231 id=1231 data-nosnippet>1231</a></span><span class="kw">fn </span>Constraint(Manifest:<span class="kw-2">&amp;</span>serde_json::Value, Field:<span class="kw-2">&amp;</span>str, Host:<span class="kw-2">&amp;</span>str) -&gt; bool {
+<a href=#1232 id=1232 data-nosnippet>1232</a>	<span class="kw">let </span><span class="prelude-val">Some</span>(List) = Manifest.get(Field).and_then(|Each| Each.as_array())
+<a href=#1233 id=1233 data-nosnippet>1233</a>	<span class="kw">else </span>{
+<a href=#1234 id=1234 data-nosnippet>1234</a>		<span class="kw">return </span><span class="bool-val">true</span>;
+<a href=#1235 id=1235 data-nosnippet>1235</a>	};
+<a href=#1236 id=1236 data-nosnippet>1236</a>
+<a href=#1237 id=1237 data-nosnippet>1237</a>	<span class="kw">let </span><span class="kw-2">mut </span>Positive = <span class="bool-val">false</span>;
+<a href=#1238 id=1238 data-nosnippet>1238</a>
+<a href=#1239 id=1239 data-nosnippet>1239</a>	<span class="kw">let </span><span class="kw-2">mut </span>Matched = <span class="bool-val">false</span>;
+<a href=#1240 id=1240 data-nosnippet>1240</a>
+<a href=#1241 id=1241 data-nosnippet>1241</a>	<span class="kw">for </span>Each <span class="kw">in </span>List.iter().filter_map(|Each| Each.as_str()) {
+<a href=#1242 id=1242 data-nosnippet>1242</a>		<span class="kw">if let </span><span class="prelude-val">Some</span>(Excluded) = Each.strip_prefix(<span class="string">'!'</span>) {
+<a href=#1243 id=1243 data-nosnippet>1243</a>			<span class="kw">if </span>Excluded == Host {
+<a href=#1244 id=1244 data-nosnippet>1244</a>				<span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#1245 id=1245 data-nosnippet>1245</a>			}
+<a href=#1246 id=1246 data-nosnippet>1246</a>		} <span class="kw">else </span>{
+<a href=#1247 id=1247 data-nosnippet>1247</a>			Positive = <span class="bool-val">true</span>;
+<a href=#1248 id=1248 data-nosnippet>1248</a>
+<a href=#1249 id=1249 data-nosnippet>1249</a>			<span class="kw">if </span>Each == Host {
+<a href=#1250 id=1250 data-nosnippet>1250</a>				Matched = <span class="bool-val">true</span>;
+<a href=#1251 id=1251 data-nosnippet>1251</a>			}
+<a href=#1252 id=1252 data-nosnippet>1252</a>		}
+<a href=#1253 id=1253 data-nosnippet>1253</a>	}
+<a href=#1254 id=1254 data-nosnippet>1254</a>
+<a href=#1255 id=1255 data-nosnippet>1255</a>	!Positive || Matched
+<a href=#1256 id=1256 data-nosnippet>1256</a>}
+<a href=#1257 id=1257 data-nosnippet>1257</a>
+<a href=#1258 id=1258 data-nosnippet>1258</a><span class="kw">use </span>std::{
+<a href=#1259 id=1259 data-nosnippet>1259</a>	collections::BTreeMap,
+<a href=#1260 id=1260 data-nosnippet>1260</a>	path::{Path, PathBuf},
+<a href=#1261 id=1261 data-nosnippet>1261</a>};
+<a href=#1262 id=1262 data-nosnippet>1262</a>
+<a href=#1263 id=1263 data-nosnippet>1263</a><span class="kw">use super</span>::{
+<a href=#1264 id=1264 data-nosnippet>1264</a>	Engines,
+<a href=#1265 id=1265 data-nosnippet>1265</a>	Exclusions::Fn <span class="kw">as </span>Exclusions,
+<a href=#1266 id=1266 data-nosnippet>1266</a>	Installed::{Candidate, Candidate_At, Catalog},
+<a href=#1267 id=1267 data-nosnippet>1267</a>	Peers,
+<a href=#1268 id=1268 data-nosnippet>1268</a>	ResolveFrom::Fn <span class="kw">as </span>ResolveFrom,
+<a href=#1269 id=1269 data-nosnippet>1269</a>	Roots::Fn <span class="kw">as </span>Roots,
+<a href=#1270 id=1270 data-nosnippet>1270</a>	Semver,
+<a href=#1271 id=1271 data-nosnippet>1271</a>};
+</code></pre></div></section></main></body></html>

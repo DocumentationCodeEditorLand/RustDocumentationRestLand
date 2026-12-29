@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `Element\Rest\Configuration\Source\Modules.rs`."><title>Modules.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">LibraryRest/</div>Modules.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! # Modules: place the node packages a derived set names
+<a href=#2 id=2 data-nosnippet>2</a>//!
+<a href=#3 id=3 data-nosnippet>3</a>//! ## Contract
+<a href=#4 id=4 data-nosnippet>4</a>//!
+<a href=#5 id=5 data-nosnippet>5</a>//! - `Resolves::Fn(&lt;Name&gt;) -&gt; bool`: whether `&lt;Name&gt;/package.json` exists in a
+<a href=#6 id=6 data-nosnippet>6</a>//!   `node_modules` directory on the path from the working directory to the
+<a href=#7 id=7 data-nosnippet>7</a>//!   filesystem root.
+<a href=#8 id=8 data-nosnippet>8</a>//! - `Place::Fn(&lt;Requirements&gt;, &lt;Destination&gt;, &lt;Aliases&gt;) -&gt;
+<a href=#9 id=9 data-nosnippet>9</a>//!   anyhow::Result&lt;()&gt;`: resolves the dependency closure of range-bearing
+<a href=#10 id=10 data-nosnippet>10</a>//!   `&lt;Requirements&gt;` from the workspace `node_modules`, copies each package
+<a href=#11 id=11 data-nosnippet>11</a>//!   into `&lt;Destination&gt;/&lt;name&gt;` (or its alias) and prints the placed, missing
+<a href=#12 id=12 data-nosnippet>12</a>//!   and failed counts. A declared range is honoured, so a workspace copy that
+<a href=#13 id=13 data-nosnippet>13</a>//!   does not satisfy the manifest range cannot displace the declared installed
+<a href=#14 id=14 data-nosnippet>14</a>//!   version.
+<a href=#15 id=15 data-nosnippet>15</a>//! - `Place::Scoped(&lt;Requirements&gt;, &lt;Root&gt;, &lt;Aliases&gt;) -&gt; anyhow::Result&lt;()&gt;`:
+<a href=#16 id=16 data-nosnippet>16</a>//!   the same placement for range-bearing `(name, range, scope)` requirements
+<a href=#17 id=17 data-nosnippet>17</a>//!   under an extensions root: hoisted packages go to
+<a href=#18 id=18 data-nosnippet>18</a>//!   `&lt;Root&gt;/node_modules/&lt;name&gt;`, a package whose declared range the hoisted
+<a href=#19 id=19 data-nosnippet>19</a>//!   version does not satisfy gets a compatible copy nested in its own
+<a href=#20 id=20 data-nosnippet>20</a>//!   `node_modules/&lt;name&gt;`, and a scoped requirement conflicting with the
+<a href=#21 id=21 data-nosnippet>21</a>//!   hoisted version gets `&lt;Root&gt;/&lt;scope&gt;/node_modules/&lt;name&gt;`.
+<a href=#22 id=22 data-nosnippet>22</a>//! - A package that loads the extension API (`vscode`) from runtime JavaScript,
+<a href=#23 id=23 data-nosnippet>23</a>//!   and every package that transitively depends on one, is placed inside each
+<a href=#24 id=24 data-nosnippet>24</a>//!   consuming extension's own directory even when the hoisted copy satisfies
+<a href=#25 id=25 data-nosnippet>25</a>//!   its range. This keeps the extension host's path-based attribution from
+<a href=#26 id=26 data-nosnippet>26</a>//!   falling back to `nullExtensionDescription` for `vscode-languageclient`
+<a href=#27 id=27 data-nosnippet>27</a>//!   notifications and other shared-library API calls.
+<a href=#28 id=28 data-nosnippet>28</a>//! - `MUST` follow each package's `dependencies` keys into the closure,
+<a href=#29 id=29 data-nosnippet>29</a>//!   resolving each child from the requiring package's real directory first
+<a href=#30 id=30 data-nosnippet>30</a>//!   (nested `node_modules`, and the virtual-store sibling a pnpm link points
+<a href=#31 id=31 data-nosnippet>31</a>//!   beside) when that installed version satisfies the child's declared range,
+<a href=#32 id=32 data-nosnippet>32</a>//!   then from the workspace `node_modules` roots and their pnpm `.pnpm`
+<a href=#33 id=33 data-nosnippet>33</a>//!   virtual stores by declared range (mechanism: `Place::Plan`, `Catalog::Of`
+<a href=#34 id=34 data-nosnippet>34</a>//!   and `ResolveFrom::Fn`).
+<a href=#35 id=35 data-nosnippet>35</a>//! - `MUST` hoist one version per package name and nest a compatible version
+<a href=#36 id=36 data-nosnippet>36</a>//!   under the requiring package when the hoisted copy does not satisfy its
+<a href=#37 id=37 data-nosnippet>37</a>//!   declared range, so Node resolves the declared version from that package
+<a href=#38 id=38 data-nosnippet>38</a>//!   instead of a single incompatible hoisted copy (mechanism: the fixed-point
+<a href=#39 id=39 data-nosnippet>39</a>//!   nesting pass and `Resolve_Placed`).
+<a href=#40 id=40 data-nosnippet>40</a>//! - `MUST` follow `optionalDependencies` too when they resolve and their
+<a href=#41 id=41 data-nosnippet>41</a>//!   `os`/`cpu`/`libc` constraints accept the host; an absent or
+<a href=#42 id=42 data-nosnippet>42</a>//!   platform-incompatible optional dependency is skipped silently, never
+<a href=#43 id=43 data-nosnippet>43</a>//!   reported missing (mechanism: `HostCompatible` and the optional queue
+<a href=#44 id=44 data-nosnippet>44</a>//!   flag). This places the host's native watcher, CA-cert and proxy helper
+<a href=#45 id=45 data-nosnippet>45</a>//!   packages that pnpm keeps out of the top-level `node_modules`.
+<a href=#46 id=46 data-nosnippet>46</a>//! - `MUST` skip what a placed package never needs at runtime: source maps
+<a href=#47 id=47 data-nosnippet>47</a>//!   (`*.map`), type declarations (`*.d.ts`) of ordinary packages, nested
+<a href=#48 id=48 data-nosnippet>48</a>//!   `node_modules` (the closure places every dependency itself, hoisted or
+<a href=#49 id=49 data-nosnippet>49</a>//!   nested by range), native build intermediates (`obj/`, `obj.target/`), and
+<a href=#50 id=50 data-nosnippet>50</a>//!   platform prebuild directories for every platform other than the build
+<a href=#51 id=51 data-nosnippet>51</a>//!   host. A TypeScript compiler distribution (`typescript` or any
+<a href=#52 id=52 data-nosnippet>52</a>//!   `@typescript/*` package) keeps its `*.d.ts` files because language servers
+<a href=#53 id=53 data-nosnippet>53</a>//!   load `lib/lib.*.d.ts` as runtime compiler data (mechanism:
+<a href=#54 id=54 data-nosnippet>54</a>//!   `Exclusions::Fn`).
+<a href=#55 id=55 data-nosnippet>55</a>//! - `MUST` honour an alias `(package, placed name)` for the destination name
+<a href=#56 id=56 data-nosnippet>56</a>//!   (mechanism: `Aliases` lookup). When an alias target is a pure re-export
+<a href=#57 id=57 data-nosnippet>57</a>//!   facade, the real package it re-exports is placed under the alias name so
+<a href=#58 id=58 data-nosnippet>58</a>//!   consumers reading the distribution's `lib/` tree see the real files
+<a href=#59 id=59 data-nosnippet>59</a>//!   (mechanism: `Unwrap_Facade`).
+<a href=#60 id=60 data-nosnippet>60</a>//! - `MUST` check each resolved package's required `peerDependencies` against
+<a href=#61 id=61 data-nosnippet>61</a>//!   what resolves from the package and the workspace roots and warn (never
+<a href=#62 id=62 data-nosnippet>62</a>//!   refuse or place) for a missing or incompatible required peer; optional
+<a href=#63 id=63 data-nosnippet>63</a>//!   peers stay silent (mechanism: `Peers::Warnings`).
+<a href=#64 id=64 data-nosnippet>64</a>//! - `MUST` check `engines.node` and `engines.npm` against the host tool
+<a href=#65 id=65 data-nosnippet>65</a>//!   versions when they are known and warn on a mismatch, matching npm's
+<a href=#66 id=66 data-nosnippet>66</a>//!   `EBADENGINE` warning rather than refusing placement (mechanism:
+<a href=#67 id=67 data-nosnippet>67</a>//!   `Engines::Declares`, `Engines::Check` and the cached `Host_Node`/
+<a href=#68 id=68 data-nosnippet>68</a>//!   `Host_Npm` lookups).
+<a href=#69 id=69 data-nosnippet>69</a>//! - Refuses a package that resolves to no installed directory as a silent
+<a href=#70 id=70 data-nosnippet>70</a>//!   drop: it is recorded in `Missing` and reported by name (mechanism:
+<a href=#71 id=71 data-nosnippet>71</a>//!   `Let_Some` fallback + warning loop).
+<a href=#72 id=72 data-nosnippet>72</a>//! - Refuses a failed copy as silent: the package is counted in `Failed` and
+<a href=#73 id=73 data-nosnippet>73</a>//!   warned (mechanism: `match` on `Artifact::Model::Outcome::Enum`).
+<a href=#74 id=74 data-nosnippet>74</a>//!
+<a href=#75 id=75 data-nosnippet>75</a>//! ## Limits
+<a href=#76 id=76 data-nosnippet>76</a>//!
+<a href=#77 id=77 data-nosnippet>77</a>//! - Does not fail the call on a missing package: it records and reports it,
+<a href=#78 id=78 data-nosnippet>78</a>//!   then returns `Ok(())`.
+<a href=#79 id=79 data-nosnippet>79</a>//! - Does not read a lockfile or install versions: candidates are the installed
+<a href=#80 id=80 data-nosnippet>80</a>//!   workspace-root links and pnpm virtual-store entries. A declared range no
+<a href=#81 id=81 data-nosnippet>81</a>//!   installed version satisfies is reported as a warning and the best
+<a href=#82 id=82 data-nosnippet>82</a>//!   available candidate is still placed.
+<a href=#83 id=83 data-nosnippet>83</a>//! - Peer checks report required peers but do not add them to the closure or
+<a href=#84 id=84 data-nosnippet>84</a>//!   install them; optional peers are not checked, and an unparseable range or
+<a href=#85 id=85 data-nosnippet>85</a>//!   version stays silent.
+<a href=#86 id=86 data-nosnippet>86</a>//! - Engine checks cover `engines.node` and `engines.npm` only, and stay silent
+<a href=#87 id=87 data-nosnippet>87</a>//!   when the host version cannot be read; `libc` variants beyond the target
+<a href=#88 id=88 data-nosnippet>88</a>//!   environment tag and `engines.pnpm` are not evaluated.
+<a href=#89 id=89 data-nosnippet>89</a>//! - Does not verify a copied package's integrity: lockfile `integrity` values
+<a href=#90 id=90 data-nosnippet>90</a>//!   hash the downloaded tarball, not the unpacked directory this closure
+<a href=#91 id=91 data-nosnippet>91</a>//!   copies, so they cannot verify these files without retaining the original
+<a href=#92 id=92 data-nosnippet>92</a>//!   tarball or a per-file lock manifest.
+<a href=#93 id=93 data-nosnippet>93</a>//!
+<a href=#94 id=94 data-nosnippet>94</a>//! Because: two placements need the same closure walk; one implementation
+<a href=#95 id=95 data-nosnippet>95</a>//! means one resolution rule, one missing-package report and one copy path.
+<a href=#96 id=96 data-nosnippet>96</a>
+<a href=#97 id=97 data-nosnippet>97</a>/// One resolved package: its name and the directory it was found in.
+<a href=#98 id=98 data-nosnippet>98</a></span><span class="kw">pub mod </span>Package;
+<a href=#99 id=99 data-nosnippet>99</a>
+<a href=#100 id=100 data-nosnippet>100</a><span class="doccomment">/// The `node_modules` directories on the path from the working directory to
+<a href=#101 id=101 data-nosnippet>101</a>/// the filesystem root that exist.
+<a href=#102 id=102 data-nosnippet>102</a></span><span class="kw">pub mod </span>Roots;
+<a href=#103 id=103 data-nosnippet>103</a>
+<a href=#104 id=104 data-nosnippet>104</a><span class="doccomment">/// Resolve a dependency from the requiring package's real directory.
+<a href=#105 id=105 data-nosnippet>105</a></span><span class="kw">pub mod </span>ResolveFrom;
+<a href=#106 id=106 data-nosnippet>106</a>
+<a href=#107 id=107 data-nosnippet>107</a><span class="doccomment">/// Whether a package resolves from the workspace `node_modules`.
+<a href=#108 id=108 data-nosnippet>108</a></span><span class="kw">pub mod </span>Resolves;
+<a href=#109 id=109 data-nosnippet>109</a>
+<a href=#110 id=110 data-nosnippet>110</a><span class="doccomment">/// Read package manifests and their declared dependency edges.
+<a href=#111 id=111 data-nosnippet>111</a></span><span class="kw">pub mod </span>Manifest;
+<a href=#112 id=112 data-nosnippet>112</a>
+<a href=#113 id=113 data-nosnippet>113</a><span class="doccomment">/// npm aliases and pure re-export facades.
+<a href=#114 id=114 data-nosnippet>114</a></span><span class="kw">pub mod </span>Alias;
+<a href=#115 id=115 data-nosnippet>115</a>
+<a href=#116 id=116 data-nosnippet>116</a><span class="doccomment">/// The installed package catalogue over workspace roots and pnpm stores.
+<a href=#117 id=117 data-nosnippet>117</a></span><span class="kw">pub mod </span>Installed;
+<a href=#118 id=118 data-nosnippet>118</a>
+<a href=#119 id=119 data-nosnippet>119</a><span class="doccomment">/// The host platform directory name (`darwin-arm64`, `linux-x64`, ...).
+<a href=#120 id=120 data-nosnippet>120</a></span><span class="kw">pub mod </span>Host_Platform;
+<a href=#121 id=121 data-nosnippet>121</a>
+<a href=#122 id=122 data-nosnippet>122</a><span class="doccomment">/// Path patterns a placed package never needs at runtime, with the reason.
+<a href=#123 id=123 data-nosnippet>123</a></span><span class="kw">pub mod </span>Prune;
+<a href=#124 id=124 data-nosnippet>124</a>
+<a href=#125 id=125 data-nosnippet>125</a><span class="doccomment">/// Platform directory names a prebuilt package can ship (`prebuilds/&lt;name&gt;`,
+<a href=#126 id=126 data-nosnippet>126</a>/// `bin/&lt;name&gt;`).
+<a href=#127 id=127 data-nosnippet>127</a></span><span class="kw">pub mod </span>Platforms;
+<a href=#128 id=128 data-nosnippet>128</a>
+<a href=#129 id=129 data-nosnippet>129</a><span class="doccomment">/// What a placed package never needs at runtime: the declared `Prune`
+<a href=#130 id=130 data-nosnippet>130</a>/// patterns plus the prebuild directories of every platform but the host's.
+<a href=#131 id=131 data-nosnippet>131</a></span><span class="kw">pub mod </span>Exclusions;
+<a href=#132 id=132 data-nosnippet>132</a>
+<a href=#133 id=133 data-nosnippet>133</a><span class="doccomment">/// Place every package in the closure of `Names` into `Destination`.
+<a href=#134 id=134 data-nosnippet>134</a></span><span class="kw">pub mod </span>Place;
+<a href=#135 id=135 data-nosnippet>135</a>
+<a href=#136 id=136 data-nosnippet>136</a><span class="doccomment">/// npm-style version ranges used by the engine and peer checks.
+<a href=#137 id=137 data-nosnippet>137</a></span><span class="kw">pub mod </span>Semver;
+<a href=#138 id=138 data-nosnippet>138</a>
+<a href=#139 id=139 data-nosnippet>139</a><span class="doccomment">/// Check a package's declared `engines` against the host tool versions.
+<a href=#140 id=140 data-nosnippet>140</a></span><span class="kw">pub mod </span>Engines;
+<a href=#141 id=141 data-nosnippet>141</a>
+<a href=#142 id=142 data-nosnippet>142</a><span class="doccomment">/// Check a package's required peer dependencies.
+<a href=#143 id=143 data-nosnippet>143</a></span><span class="kw">pub mod </span>Peers;
+</code></pre></div></section></main></body></html>

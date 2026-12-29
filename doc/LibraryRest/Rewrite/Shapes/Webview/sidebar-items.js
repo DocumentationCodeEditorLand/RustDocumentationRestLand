@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Apply","Contract","Patch","ServiceWorker"]};

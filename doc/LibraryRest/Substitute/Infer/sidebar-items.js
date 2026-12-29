@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["Fn"],"mod":["Declare","Gap","Match","Name","Resolution","Specifiers","Surface","Verify"]};

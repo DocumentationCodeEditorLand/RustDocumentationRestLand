@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Collector","Declared","Declared_Signature","From"]};

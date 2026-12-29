@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Names","Parse","Shape","Signature"],"struct":["Struct"]};

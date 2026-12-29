@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="NLS::Extract: read the keys a source declares"><title>LibraryRest::NLS::Extract - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Extract</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Extract</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#nlsextract-read-the-keys-a-source-declares" title="NLS::Extract: read the keys a source declares">NLS::Extract: read the keys a source declares</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>NLS</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">LibraryRest</a>::<wbr><a href="../index.html">NLS</a></div><h1>Module <span>Extract</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/LibraryRest/NLS/Extract.rs.html#1-51">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="nlsextract-read-the-keys-a-source-declares"><a class="doc-anchor" href="#nlsextract-read-the-keys-a-source-declares">§</a>NLS::Extract: read the keys a source declares</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Read::Fn(Source: &amp;str) -&gt; BBTreeMap&lt;String, String&gt;</code>: parses <code>&lt;Source&gt;</code>
+as TypeScript and collects every <code>localize</code>/<code>localize2</code> call’s key and
+default message into a key-to-default map; a call may use a bare
+identifier or the <code>nls.</code> receiver.</li>
+<li><code>Read::Messages(Source: &amp;str) -&gt; Vec&lt;String&gt;</code>: parses <code>&lt;Source&gt;</code> as an
+unambiguous JavaScript module and returns every <code>localize</code>/<code>localize2</code>
+default message in source order, including repeated messages.</li>
+<li><code>Read::Modules(Root: &amp;Path) -&gt; Vec&lt;Module&gt;</code>: walks <code>&lt;Root&gt;</code> the same way
+as <code>Tree</code>, and returns every module that declares at least one
+localization with its module id, keys and default messages in source
+order.</li>
+<li><code>Read::Tree(Root: &amp;Path) -&gt; Vec&lt;String&gt;</code>: walks <code>&lt;Root&gt;</code> in sorted path
+order, reads every module source (never the generated <code>nls.messages.*</code> or
+a <code>.d.ts</code> declaration), and concatenates the messages over them.</li>
+<li><code>MUST</code> keep the first default for a duplicate key (mechanism:
+<code>entry(...).or_insert(...)</code>).</li>
+<li>Refuses a key or value that is not a string literal: the call is ignored.</li>
+<li>Refuses a receiver other than bare <code>localize</code>/<code>localize2</code> or
+<code>nls.&lt;those&gt;</code>.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Does not type-check or require <code>&lt;Source&gt;</code> to compile; it parses with
+<code>SourceType::ts()</code>/<code>SourceType::unambiguous()</code> and ignores parse
+diagnostics.</li>
+<li>Does not resolve keys built at run time or calls whose key or message is
+not a literal.</li>
+<li><code>Tree</code> reads every JavaScript module under the root, including modules the
+server build did not compile from the pinned tree.</li>
+<li><code>Tree</code> skips a file it cannot read; it does not report the refusal.</li>
+<li><code>Modules</code> omits a module whose calls have no literal key and default
+message, and keeps only an array-of-string-literal <code>comment</code>.</li>
+<li><code>Modules</code> treats only a string-literal or info-object key as a key.</li>
+</ul>
+<p>Because: extraction runs before compilation and needs only the syntax tree,
+not type information; the server build reads the compiled modules it just
+wrote, so the message list is a function of that tree.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Contract/index.html" title="mod LibraryRest::NLS::Extract::Contract">Contract</a></dt><dd>NLS::Extract::Contract: the key and module shapes</dd><dt><a class="mod" href="Helper/index.html" title="mod LibraryRest::NLS::Extract::Helper">Helper</a></dt><dd>NLS::Extract::Helper: the per-file parse and module-id helpers</dd><dt><a class="mod" href="Parse/index.html" title="mod LibraryRest::NLS::Extract::Parse">Parse</a></dt><dd>NLS::Extract::Parse: the call, key and literal readers</dd><dt><a class="mod" href="Read/index.html" title="mod LibraryRest::NLS::Extract::Read">Read</a></dt><dd>NLS::Extract::Read: the public extraction entry points</dd><dt><a class="mod" href="Visit/index.html" title="mod LibraryRest::NLS::Extract::Visit">Visit</a></dt><dd>NLS::Extract::Visit: the <code>localize</code> call visitors</dd></dl></section></div></main></body></html>

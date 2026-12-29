@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Reach: what the tree actually reaches from an entry"><title>LibraryRest::Reach - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Reach</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Reach</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#reach-what-the-tree-actually-reaches-from-an-entry" title="Reach: what the tree actually reaches from an entry">Reach: what the tree actually reaches from an entry</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate Library<wbr>Rest</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">LibraryRest</a></div><h1>Module <span>Reach</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/LibraryRest/Reach.rs.html#1-54">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="reach-what-the-tree-actually-reaches-from-an-entry"><a class="doc-anchor" href="#reach-what-the-tree-actually-reaches-from-an-entry">§</a>Reach: what the tree actually reaches from an entry</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Query::Reachable::Fn(Base: &amp;Path, Roots: &amp;[&amp;str]) -&gt; (BBTreeSet&lt;PathBuf&gt;, usize)</code>: walks compiled modules from <code>&lt;Roots&gt;</code> under <code>&lt;Base&gt;</code> through
+relative import/export specifiers and returns the reachable paths and the
+count of relative specifiers that resolved nowhere.</li>
+<li><code>Query::Fn::Fn(Paths: &amp;Layout::Struct, Entries: &amp;[&amp;str]) -&gt; Result&lt;()&gt;</code>:
+prints the reachable module and byte totals under
+<code>Paths.Target/Paths.Out</code>.</li>
+<li><code>Query::Cost::Fn(Feature: &amp;[&amp;str], Paths: &amp;Layout::Struct, Entries: &amp;[&amp;str]) -&gt; Result&lt;()&gt;</code>: prints the modules and MB lost when <code>&lt;Feature&gt;</code>
+entries are removed from <code>&lt;Entries&gt;</code>.</li>
+<li><code>Specifiers::Fn(Text: &amp;str, File: &amp;Path) -&gt; Vec&lt;String&gt;</code>: collects static
+<code>import</code>, <code>export ... from</code>, dynamic <code>import()</code> and <code>require</code>/
+<code>importAMDNodeModule</code> specifiers from the OXC AST.</li>
+<li><code>Query::Packages::Fn(Base: &amp;Path, Roots: &amp;[(&amp;str, &amp;str)]) -&gt; BBTreeMap&lt;String, BBTreeSet&lt;String&gt;&gt;</code>: walks each <code>(side, entry)</code> root
+with <code>Query::Reachable::Fn</code> and records every bare specifier’s package
+name with the sides that reach it - the curation record for which side
+needs which package.</li>
+<li><code>MUST</code> count only relative specifiers as unresolved graph holes; bare
+specifiers are packages, not holes (mechanism: <code>starts_with('.')</code>).</li>
+<li><code>MUST NOT</code> estimate counts; they are measured from the files.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Dynamic <code>import()</code> is followed only for a string-literal argument;
+computed specifiers are not seen.</li>
+<li>An unreadable file is treated as having no imports, and its metadata
+length is counted as zero.</li>
+<li>Bare specifiers are not resolved into packages or <code>node_modules</code>.</li>
+<li><code>Query::Fn</code> and <code>Query::Cost</code> always return <code>Ok(())</code>; failures are not
+reported as errors.</li>
+</ul>
+<p>Cohesive mechanism: <code>Reachable</code>, <code>Cost</code>, <code>Fn</code>, <code>Specifiers</code>, <code>Resolve</code>,
+<code>Normalise</code> and <code>Collector</code> share one AST specifier walk and resolver; the
+<code>Explore</code> module owns the source-tree exploration report.</p>
+<p>Because: reachability answers how much of the compiled tree the entries
+reach without a bundler, package manager or change to the emitted bytes.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Explore/index.html" title="mod LibraryRest::Reach::Explore">Explore</a></dt><dd>The generative exploration over the pinned source.</dd><dt><a class="mod" href="Query/index.html" title="mod LibraryRest::Reach::Query">Query</a></dt><dd>What the compiled tree reaches and what it costs.</dd><dt><a class="mod" href="Specifiers/index.html" title="mod LibraryRest::Reach::Specifiers">Specifiers</a></dt><dd>Every module specifier in one file.</dd><dt><a class="mod" href="Support/index.html" title="mod LibraryRest::Reach::Support">Support</a></dt><dd>The specifier collector and path resolution.</dd></dl></section></div></main></body></html>

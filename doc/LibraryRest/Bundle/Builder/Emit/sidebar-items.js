@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Build","Fallback","Name","Shake","Single","Whole"]};

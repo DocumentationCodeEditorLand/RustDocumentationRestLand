@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Bundle::Workbench: the Rolldown workbench bundle producer"><title>LibraryRest::Bundle::Workbench - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Workbench</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Workbench</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#bundleworkbench-the-rolldown-workbench-bundle-producer" title="Bundle::Workbench: the Rolldown workbench bundle producer">Bundle::Workbench: the Rolldown workbench bundle producer</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Bundle</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">LibraryRest</a>::<wbr><a href="../index.html">Bundle</a></div><h1>Module <span>Workbench</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/LibraryRest/Bundle/Workbench.rs.html#1-52">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="bundleworkbench-the-rolldown-workbench-bundle-producer"><a class="doc-anchor" href="#bundleworkbench-the-rolldown-workbench-bundle-producer">§</a>Bundle::Workbench: the Rolldown workbench bundle producer</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Fn(Request, Out) -&gt; Result&lt;Manifest&gt;</code>: validates a
+<code>land.rest.bundle.request.v1</code>, resolves the compiled tree, selects the
+variant’s working boot entry, optionally rewrites the computed workbench
+import of the Electron and Sessions boots, bundles with Rolldown as ESM
+for the browser, writes the bundle into a sibling staging directory, and
+atomically publishes it as <code>&lt;Out&gt;</code> with <code>manifest.json</code> last.</li>
+<li><code>MUST</code> map <code>electron</code> to
+<code>vs/code/electron-browser/workbench/workbench.js</code>, <code>browser</code> and
+<code>workbench</code> to <code>vs/code/browser/workbench/workbench.js</code>, and <code>sessions</code> to
+<code>vs/sessions/electron-browser/sessions.js</code> (mechanism: <code>Entry_Of</code>).</li>
+<li><code>MUST</code> rewrite <code>await import(workbenchUrl)</code> to a literal relative import
+for the Electron and Sessions boots so Rolldown follows the workbench main
+(mechanism: <code>Prepare_Entry</code>).</li>
+<li><code>MUST</code> emit <code>runtime.vscodeFileRoot</code> as the normalised request <code>baseURL</code>
+(the bundle mount under <code>/RestBundle/&lt;variant&gt;/</code>) (mechanism: <code>Runtime</code>).</li>
+<li><code>MUST</code> mirror the compiled tree’s runtime assets (CSS, worker entries,
+wasm, NLS scripts/data and <code>product.json</code>) into the bundle without
+overwriting an emitted chunk, declare them additively in <code>assets</code> and
+<code>files</code>, and leave the <code>nls</code>, <code>product</code> and <code>workerBase</code> runtime URLs
+naming the compiled tree (mechanism: <code>Assets::Copy</code> and <code>Collect_Files</code>).</li>
+<li>Refuses an unknown schema, variant, mode, logical entry, non-empty
+externals, a missing compiled tree or entry, and a missing entry chunk as
+<code>Err</code>.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>It bundles the entry’s Rolldown graph and mirrors selected runtime assets
+beside it. Stylesheets resolve through <code>FileAccess</code> against
+<code>vscodeFileRoot</code> (the bundle mount) and are served from the copy; the
+explicit <code>nls</code>, <code>product</code> and <code>workerBase</code> URLs keep naming the compiled
+tree at <code>/Static/Application/</code>, so their copies are additive mirrors.
+Built-in extensions stay in the sibling <code>extensions/</code> tree, already served
+from <code>/Static/extensions/</code>; copying their 258 MB would not change any URL
+the runtime uses.</li>
+<li>The transformed Electron and Sessions entries are temporary siblings of
+the compiled entry and are removed after the bundle attempt.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Assets/index.html" title="mod LibraryRest::Bundle::Workbench::Assets">Assets</a></dt><dd>Bundle::Workbench::Assets: additive runtime assets copied into the bundle</dd><dt><a class="mod" href="Entries/index.html" title="mod LibraryRest::Bundle::Workbench::Entries">Entries</a></dt><dd>Bundle::Workbench::Entries: the working boot entries</dd><dt><a class="mod" href="Entry/index.html" title="mod LibraryRest::Bundle::Workbench::Entry">Entry</a></dt><dd>Bundle::Workbench::Entry: preparing and reading the workbench entry</dd><dt><a class="mod" href="Fn/index.html" title="mod LibraryRest::Bundle::Workbench::Fn">Fn</a></dt><dd>Bundle::Workbench::Fn: the Rolldown workbench bundle producer</dd><dt><a class="mod" href="Input/index.html" title="mod LibraryRest::Bundle::Workbench::Input">Input</a></dt><dd>Bundle::Workbench::Input: request inputs and the compiled tree</dd><dt><a class="mod" href="Publish/index.html" title="mod LibraryRest::Bundle::Workbench::Publish">Publish</a></dt><dd>Bundle::Workbench::Publish: atomic publication of the staging tree</dd></dl></section></div></main></body></html>

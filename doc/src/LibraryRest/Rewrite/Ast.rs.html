@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `Element\Rest\Configuration\Source\Rewrite\Ast.rs`."><title>Ast.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">LibraryRest\Rewrite/</div>Ast.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-2"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! # Rewrite::Ast: Rest-local AST helpers for the rewrite passes
+<a href=#2 id=2 data-nosnippet>2</a>//!
+<a href=#3 id=3 data-nosnippet>3</a>//! ## Contract
+<a href=#4 id=4 data-nosnippet>4</a>//!
+<a href=#5 id=5 data-nosnippet>5</a>//! - `Method_Span::Fn`: the byte span of the first class method with a given
+<a href=#6 id=6 data-nosnippet>6</a>//!   name, computed from the OXC AST.
+<a href=#7 id=7 data-nosnippet>7</a>//! - `Placeholder::Fn`: substitute `__LAND_*__` placeholder tokens in the AST
+<a href=#8 id=8 data-nosnippet>8</a>//!   nodes (identifiers, string/template/regex literals and comments) that
+<a href=#9 id=9 data-nosnippet>9</a>//!   carry them, preserving every other byte of the template.
+<a href=#10 id=10 data-nosnippet>10</a>//! - Both helpers parse through `Syntactic::TypeScript::Parse` (the shared OXC
+<a href=#11 id=11 data-nosnippet>11</a>//!   parse boundary) and apply edits through `Patch` (validated span edits).
+<a href=#12 id=12 data-nosnippet>12</a>//!
+<a href=#13 id=13 data-nosnippet>13</a>//! ## Limits
+<a href=#14 id=14 data-nosnippet>14</a>//!
+<a href=#15 id=15 data-nosnippet>15</a>//! - Template fragments may carry a top-level `return` (the `.cts` rewrite
+<a href=#16 id=16 data-nosnippet>16</a>//!   programs), so the helpers parse with the CommonJS TypeScript source type
+<a href=#17 id=17 data-nosnippet>17</a>//!   first and retry with the module TypeScript source type only when that
+<a href=#18 id=18 data-nosnippet>18</a>//!   parse fails (for example top-level `await` or `import.meta`). A fragment
+<a href=#19 id=19 data-nosnippet>19</a>//!   that fails both parses keeps its placeholders unchanged.
+<a href=#20 id=20 data-nosnippet>20</a>//! - Placeholder substitution is a template renderer, not a rewriter of user
+<a href=#21 id=21 data-nosnippet>21</a>//!   source: callers supply the replacement text and remain responsible for it
+<a href=#22 id=22 data-nosnippet>22</a>//!   being a valid expression/statement in the template's position.
+<a href=#23 id=23 data-nosnippet>23</a>
+<a href=#24 id=24 data-nosnippet>24</a></span><span class="kw">pub mod </span>Method_Span;
+<a href=#25 id=25 data-nosnippet>25</a>
+<a href=#26 id=26 data-nosnippet>26</a><span class="kw">pub mod </span>Placeholder;
+</code></pre></div></section></main></body></html>

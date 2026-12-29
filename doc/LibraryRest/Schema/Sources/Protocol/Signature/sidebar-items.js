@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Has_Undefined","Return_Signature","Signature","Signature_Named","Thenable_Argument","Type_Name","Void_Like"]};

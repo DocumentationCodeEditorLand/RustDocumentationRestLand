@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Await_Call","Binding_Name","Matcher","Matches_Declaration","Object_Names","Pattern_Names","_Member_Guard"]};

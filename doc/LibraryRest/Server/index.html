@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Server: compile the VS Code server tree, then place what it runs with"><title>LibraryRest::Server - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Server</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Server</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#server-compile-the-vs-code-server-tree-then-place-what-it-runs-with" title="Server: compile the VS Code server tree, then place what it runs with">Server: compile the VS Code server tree, then place what it runs with</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate Library<wbr>Rest</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">LibraryRest</a></div><h1>Module <span>Server</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/LibraryRest/Server.rs.html#1-88">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="server-compile-the-vs-code-server-tree-then-place-what-it-runs-with"><a class="doc-anchor" href="#server-compile-the-vs-code-server-tree-then-place-what-it-runs-with">§</a>Server: compile the VS Code server tree, then place what it runs with</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Product() -&gt; crate::Flavor::Enum</code>: reads the <code>Product</code> environment gate
+and parses it as a <code>Flavor</code>.</li>
+<li><code>Fn() -&gt; anyhow::Result&lt;()&gt;</code>: recovers/clears staging, compiles the
+dependency <code>src</code> tree into <code>out/</code>, then runs carry, transform, generate,
+place, manifest and extension phases in order and swaps the staged tree
+into the final target.</li>
+<li><code>MUST</code> refuse a failed compile before any placement (mechanism: <code>?</code> on
+<code>Compiler::Lifecycle::Run::Fn::Fn</code>).</li>
+<li><code>MUST</code> write every phase to the staging root and touch the final target
+only at the swap (mechanism: <code>Layout::Struct { Target: StagingRoot, .. }</code>
+and <code>Staging::Swap::Fn</code>).</li>
+<li>Refuses an I/O or phase error as <code>Err</code> (mechanism: <code>anyhow::Result</code>).</li>
+<li>The file-level passes write their one-file modules into the staged tree:
+<code>Rewrite::Shapes::Payload::Apply::Files::Fn</code> (stylesheet payloads and the
+webview shell), <code>Expose::Accessor::Files::Fn</code>
+(<code>vs/workbench/browser/CELExposeAccessor.js</code>, the module
+<code>Expose::Patch::Fn::Fn</code> imports), and the <code>Substitute::Install</code> (the
+telemetry, update and extension-gallery providers), the
+<code>Builtin</code>/<code>Static</code>/<code>Search</code>/<code>Telemetry</code>/<code>Asset</code> passes; each is marker- or
+content-guarded and skipped by <code>Disable</code>. <code>Static</code> teaches the compiled
+Node web client server to serve the origin-root <code>/Static/*</code> layout
+(<code>/Static/Application/vs/*</code> from <code>out/vs/*</code>, the manifest and extension
+trees from the Rest root) that Rest’s worker/iframe rewrites and builtin
+scanner already request.</li>
+<li><code>MUST</code> generate the Agent Host browser credential bundle into
+<code>&lt;Target&gt;/&lt;Out&gt;/vs/platform/agentHost/browser/agentHostCryptoModule.js</code>
+from upstream’s <code>build/next/agentHostCryptoEntry.ts</code> during the generated
+phase (<code>Server::Run::Fn</code> calls <code>Server::Generated::Agent_Host_Crypto::Fn</code>
+right after <code>Server::Generated::Fn</code>), after the runtime packages are
+placed so Rolldown resolves <code>libsodium-wrappers</code> and <code>@hpke/core</code> from the
+tree’s own <code>node_modules</code>; a missing entry or bundle fails the build.</li>
+<li><code>MUST</code> omit the <code>vsda</code> package from the placed runtime dependencies and
+print <code>vsda\tomitted</code> naming the consequence (mechanism: the package
+filter and the <code>Vsda_Omitted</code> note). <code>vsda</code> is VS Code’s signing module;
+the workspace copy is a stub with no <code>validator</code>/<code>signer</code> exports, and the
+server calls <code>new vsda.validator()</code> on every WebSocket upgrade when the
+directory exists, which throws and drops the connection. With the
+directory absent the server sets <code>_vsdaMod = null</code> and accepts the
+unsigned handshake.</li>
+<li><code>MUST NOT</code> stage upstream tests in a default build: the test stage is
+compiled only with the off-by-default <code>TestStage</code> Cargo feature, and even
+then only when <code>LandTestMode</code> is truthy (<code>1</code>, <code>on</code>, <code>true</code>, <code>yes</code>). Only
+under both does <code>Fn</code> call <code>Test::Stage::Run::Fn(&amp;Paths, &amp;Profile.Config)</code>
+after every product phase and before <code>Staging::Swap::Fn</code>, adding the
+selected upstream test roots and the <code>vs/land-test</code> harness/manifest to
+the staged tree (mechanism: the module and the single call site are
+<code>#[cfg(feature = "TestStage")]</code>, and the call is inside <code>if TestMode</code>).
+With the feature or the gate off the staged tree is the product tree, byte
+for byte.</li>
+<li>Declares two category routers and re-exports each so <code>Server::&lt;Child&gt;</code>
+keeps naming every module directly: <code>Build</code> (<code>Run</code>, <code>Staging</code>, <code>Carry</code>,
+<code>File</code>, <code>Map</code> and <code>Polyfill</code>) and <code>Tree</code> (<code>Gate</code>, <code>Dependency</code>,
+<code>Generated</code>, <code>Product</code> and <code>Stylesheet</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Reads the <code>Product</code>, <code>ProductFlavor</code>, <code>Clean</code>, <code>Disable</code>, <code>SourceMaps</code> and
+<code>LandTestMode</code> environment flags; a caller cannot supply the layout as a
+value yet.</li>
+<li>Producer records are written only when <code>../../Target/Knowledge.redb</code>
+exists; a failed record prints and does not fail the build.</li>
+<li>Does not roll back a failed phase; the final target is untouched until
+<code>Staging::Swap::Fn</code>.</li>
+<li>Does not sign the WebSocket handshake: no real <code>vsda</code> signing module is
+available in this workspace, so the served tree deliberately performs the
+unsigned handshake. Replacing the workspace stub with a real <code>vsda</code>
+package and relaxing this omission filter to place it is the path to a
+signed handshake; <code>Rest</code> cannot verify or mint signatures itself.</li>
+</ul>
+<p>Implementation detail: <code>Exclude</code> is the compile exclusion list used only by
+<code>Fn</code>.</p>
+<p>Cohesive mechanism: <code>Fn</code> owns the ordered phase sequence and the <code>Product</code>
+gate shared with <code>Product</code>.</p>
+<p>Because: the layout, gates and phase order are one mutation’s facts, not
+values spread across a shell script, JSON config and CLI flags.</p>
+</div></details><h2 id="reexports" class="section-header">Re-exports<a href="#reexports" class="anchor">§</a></h2><dl class="item-table reexports"><dt><code>pub use <a class="mod" href="Build/index.html" title="mod LibraryRest::Server::Build">Build</a>::*;</code></dt><dt><code>pub use <a class="mod" href="Tree/index.html" title="mod LibraryRest::Server::Tree">Tree</a>::*;</code></dt></dl><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Build/index.html" title="mod LibraryRest::Server::Build">Build</a></dt><dd>Server::Build: build run, staging and tree-shaping phase leaves</dd><dt><a class="mod" href="Tree/index.html" title="mod LibraryRest::Server::Tree">Tree</a></dt><dd>Server::Tree: dependency, gate, generated, product and stylesheet leaves</dd></dl></section></div></main></body></html>

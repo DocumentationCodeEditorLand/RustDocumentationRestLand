@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Content","Exclusion","Family","Kind","Path","Pattern"]};

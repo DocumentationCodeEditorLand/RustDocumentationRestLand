@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Add","Module","Namespace","Namespace_Body","Params","Parse","Pattern_Name"],"struct":["Struct"]};

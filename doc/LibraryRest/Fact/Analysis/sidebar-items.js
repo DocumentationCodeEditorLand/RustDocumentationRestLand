@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Kinds","Match","Mine"]};

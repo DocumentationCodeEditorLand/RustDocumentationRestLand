@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="`extHost.protocol.ts` channel and signature parsing."><title>LibraryRest::Schema::Sources::Protocol - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Protocol</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Protocol</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#schemaprotocol-exthostprotocolts-channel--signature-model" title="Schema::Protocol: `extHost.protocol.ts` channel + signature model">Schema::Protocol: <code>extHost.protocol.ts</code> channel + signature model</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Schema::<wbr>Sources</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryRest</a>::<wbr><a href="../../index.html">Schema</a>::<wbr><a href="../index.html">Sources</a></div><h1>Module <span>Protocol</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryRest/Schema/Protocol.rs.html#1-119">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p><code>extHost.protocol.ts</code> channel and signature parsing.</p>
+<h2 id="schemaprotocol-exthostprotocolts-channel--signature-model"><a class="doc-anchor" href="#schemaprotocol-exthostprotocolts-channel--signature-model">§</a>Schema::Protocol: <code>extHost.protocol.ts</code> channel + signature model</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Parse(&lt;Text&gt;, &lt;Path&gt;) -&gt; Result&lt;Protocol, String&gt;</code>: parses
+<code>extHost.protocol.ts</code> with Rest/OXC and derives channels, aliases, all
+<code>*Shape</code> interfaces (including <code>ExtHost*</code> and digit-suffixed <code>Shape2</code>) and
+shape method signatures.</li>
+<li><code>Parse_Program(&lt;Program&gt;, &lt;Text&gt;, &lt;Path&gt;) -&gt; Result&lt;Protocol, String&gt;</code>:
+derives the same protocol model from an already parsed AST without
+re-parsing, so callers collecting other module facts parse once.</li>
+<li><code>Signature(&lt;Method&gt;, &lt;Text&gt;) -&gt; Host_Method</code>: builds parameter and return
+facts from one <code>TSMethodSignature</code>.</li>
+<li><code>Signature_Named(&lt;Name&gt;, &lt;Method&gt;, &lt;Text&gt;) -&gt; Host_Method</code>: the same with
+the exact method name, setting <code>Event</code> (<code>$on*</code>) and <code>Register</code>
+(<code>$register*</code>) flags.</li>
+<li><code>Shape_Methods(&lt;Shape&gt;, &lt;Interface&gt;, &lt;Text&gt;) -&gt; BBTreeMap&lt;String, Host_Method&gt;</code>: builds one shape’s method map with exact names, flags and
+rich parameter/type facts.</li>
+<li><code>Collect_Shapes(&lt;Program&gt;, &lt;Text&gt;) -&gt; BBTreeMap&lt;String, Shape&gt;</code>: collects
+every <code>*Shape</code> interface without requiring <code>MainContext</code>, so inventory and
+protocol parsing share one shape-signature collector.</li>
+<li><code>Type_Name(&lt;Name&gt;) -&gt; Option&lt;String&gt;</code>: reads an identifier or qualified
+type name’s last segment.</li>
+<li><code>Collect_Type_Names(&lt;Type&gt;, &lt;Out&gt;)</code>: recursively collects type reference
+names into <code>Out</code>.</li>
+<li><code>MUST</code> read proxy identifiers from the <code>MainContext</code> object (<code>MainThreadX: createProxyIdentifier&lt;MainThreadXShape&gt;('MainThreadX')</code>), retaining the
+exact identifier string used at runtime.</li>
+<li><code>MUST</code> record each shape method’s parameter names/types/optionality/rest,
+generic type parameters, return type, type reference names,
+<code>optionalThenable</code>, <code>void</code>, <code>event</code> and <code>register</code> flags.</li>
+<li>Refuses missing <code>MainContext</code> entries or a channel whose shape interface
+is missing (mechanism: <code>Result</code> naming the channel and shape).</li>
+<li>Refuses unparsable source (mechanism: <code>Result</code> naming the file and
+diagnostics).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li><code>Channels</code>/<code>Aliases</code> cover only <code>MainContext</code> entries whose key starts
+with <code>MainThread</code>; <code>Shapes</code> covers every top-level <code>*Shape</code> interface
+(including <code>ExtHost*</code> and digit-suffixed <code>Shape2</code>).</li>
+<li>Non-method interface members and unrecognized property values are skipped.</li>
+<li>Event detection is syntactic: a method named <code>$on*</code> is flagged <code>Event</code>; no
+semantic Event type analysis is performed.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Names/index.html" title="mod LibraryRest::Schema::Sources::Protocol::Names">Names</a></dt><dd>Schema::Protocol::Names: category router</dd><dt><a class="mod" href="Parse/index.html" title="mod LibraryRest::Schema::Sources::Protocol::Parse">Parse</a></dt><dd>Schema::Protocol::Parse: category router</dd><dt><a class="mod" href="Shape/index.html" title="mod LibraryRest::Schema::Sources::Protocol::Shape">Shape</a></dt><dd>Schema::Protocol::Shape: category router</dd><dt><a class="mod" href="Signature/index.html" title="mod LibraryRest::Schema::Sources::Protocol::Signature">Signature</a></dt><dd>Schema::Protocol::Signature: category router</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryRest::Schema::Sources::Protocol::Struct">Struct</a></dt><dd>The parsed proxy identifier table and channel signatures.</dd></dl></section></div></main></body></html>

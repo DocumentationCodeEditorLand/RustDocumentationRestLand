@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Interface_Collector","Is_Register_Provider","Is_Registry","Key_Name","Languages_Collector","Languages_Methods","Slice","Target_Collector"]};

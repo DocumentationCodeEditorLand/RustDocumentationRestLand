@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Ambient_Alias","Ambient_Prelude","Build_Method_Property","Find_Languages_Object","Gate_Fixture","Provider_Types","Type_Argument","Type_References"]};

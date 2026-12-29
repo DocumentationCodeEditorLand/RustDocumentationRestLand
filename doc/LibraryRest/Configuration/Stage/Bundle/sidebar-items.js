@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Bundle","Compiler","ImplDefault","Requires","Rolldown","SingleFile","Watch"],"struct":["Struct"]};

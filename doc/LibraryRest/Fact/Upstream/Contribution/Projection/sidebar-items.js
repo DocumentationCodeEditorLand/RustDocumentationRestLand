@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["Artifact_Name","Derived_Provenance","Rust_Artifact_Path","Schema","Source_Path","TypeScript_Artifact_Path","TypeScript_Name"],"fn":["Canonical","Check","Derive","Read_Routes","Render_Rust","Render_TypeScript","Rows","Write"],"struct":["Activation","Command","Configuration","Keybinding","Menu","Model","Route_Row","View","When_Clause"]};

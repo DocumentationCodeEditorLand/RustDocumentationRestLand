@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Strip: two removals that must not damage the surrounding source"><title>LibraryRest::Strip - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Strip</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Strip</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#strip-two-removals-that-must-not-damage-the-surrounding-source" title="Strip: two removals that must not damage the surrounding source">Strip: two removals that must not damage the surrounding source</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate Library<wbr>Rest</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">LibraryRest</a></div><h1>Module <span>Strip</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/LibraryRest/Strip.rs.html#1-58">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="strip-two-removals-that-must-not-damage-the-surrounding-source"><a class="doc-anchor" href="#strip-two-removals-that-must-not-damage-the-surrounding-source">§</a>Strip: two removals that must not damage the surrounding source</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>CSS(&lt;Text&gt;, &lt;FilePath&gt;) -&gt; Result&lt;Option&lt;String&gt;, Vec&lt;String&gt;&gt;</code>: rewrites
+every side-effect <code>.css</code> import into a runtime <code>window._LOAD_CSS_WORKER</code>
+call through the shared <code>CSS_Import</code> helper, computed from the import
+declaration’s span of the program parsed through
+<code>Syntactic::TypeScript::Parse::File::Fn</code>; <code>Ok(None)</code> when there is no such
+import.</li>
+<li><code>CSSInline(&lt;Text&gt;, &lt;FilePath&gt;, &lt;Read&gt;) -&gt; Result&lt;Option&lt;String&gt;, Vec&lt;String&gt;&gt;</code>: the same rewrite, but inserts the stylesheet text inline as
+a <code>&lt;style&gt;</code> element when <code>&lt;Read&gt;</code> returns it, and falls back to the loader
+call when it returns <code>None</code>. A relative <code>url(...)</code> in the stylesheet is
+rebased to the compiled tree’s application directory before insertion: a
+<code>&lt;style&gt;</code> element resolves relative URLs against the document, not the
+sheet’s original directory.</li>
+<li><code>SourceMap(&lt;Text&gt;, &lt;MapExists&gt;) -&gt; Option&lt;String&gt;</code>: removes a trailing
+<code>//# sourceMappingURL=</code> or <code>//@ sourceMappingURL=</code> line when <code>&lt;MapExists&gt;</code>
+is false; <code>None</code> when the comment is absent or the map exists.</li>
+<li><code>MUST</code> leave an import with bindings alone (mechanism: the empty
+<code>specifiers</code> match; <code>CSS</code> and <code>CSSInline</code> share one parse/rewrite helper
+(<code>CSS_Import</code>), differing only in the replacement text).</li>
+<li><code>MUST</code> return the parse diagnostics when the text has errors (mechanism:
+<code>Result&lt;_, Vec&lt;String&gt;&gt;</code>).</li>
+<li><code>MUST NOT</code> re-read its own output: the edit is computed from the source it
+was parsed from and applied by <code>Patch::Fn::Fn</code>, which verifies the bytes
+at the span (mechanism: <code>Patch::Edit::Expected</code>).</li>
+<li>Refuses a span outside the source as <code>Err</code>, and a refused patch as <code>Err</code>
+(mechanism: <code>Result</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li><code>SourceMap</code> is line-based: a comment is not a node, so only a trailing
+line beginning with the two spellings is recognised.</li>
+<li><code>CSS</code> and <code>CSSInline</code> inspect top-level import declarations only; an
+import inside a block is not seen.</li>
+<li><code>CSSInline</code> embeds the stylesheet as a double-quoted JavaScript string
+literal rendered by <code>Syntactic::TypeScript::Emit::String::Fn</code> (OXC string
+codegen), so every character OXC escapes is escaped.</li>
+<li><code>CSSInline</code> rebases relative <code>url(...)</code> references only when the module
+path names a compiled tree module (<code>vs/...</code> under an <code>out/</code> root) and the
+stylesheet contains a <code>url(</code>; other stylesheets keep their text verbatim.</li>
+</ul>
+<p>Because: both were regular expressions over emitted JavaScript, which had to
+guess that a quoted <code>.css</code> string was an import and not a string in a call.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="CSS/index.html" title="mod LibraryRest::Strip::CSS">CSS</a></dt><dd>Strip::CSS</dd><dt><a class="mod" href="CSSInline/index.html" title="mod LibraryRest::Strip::CSSInline">CSSInline</a></dt><dd>Strip::CSSInline</dd><dt><a class="mod" href="Inline_Style_Program/index.html" title="mod LibraryRest::Strip::Inline_Style_Program">Inline_<wbr>Style_<wbr>Program</a></dt><dd>Strip::Inline_Style_Program</dd><dt><a class="mod" href="Loader_Program/index.html" title="mod LibraryRest::Strip::Loader_Program">Loader_<wbr>Program</a></dt><dd>Strip::Loader_Program</dd><dt><a class="mod" href="SourceMap/index.html" title="mod LibraryRest::Strip::SourceMap">Source<wbr>Map</a></dt><dd>Strip::SourceMap: remove a dangling source-map comment</dd></dl></section></div></main></body></html>

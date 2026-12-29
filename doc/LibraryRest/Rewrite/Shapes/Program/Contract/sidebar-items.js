@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Effect","Find","Outcome","Place","Placeholder","Sets","Step"]};

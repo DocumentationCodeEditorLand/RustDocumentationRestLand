@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Fact::Upstream::EffectClaims: the Track/Effect claim table reflected from source"><title>LibraryRest::Fact::Upstream::EffectClaims - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module EffectClaims</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Effect<wbr>Claims</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#factupstreameffectclaims-the-trackeffect-claim-table-reflected-from-source" title="Fact::Upstream::EffectClaims: the Track/Effect claim table reflected from source">Fact::Upstream::EffectClaims: the Track/Effect claim table reflected from source</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Fact::<wbr>Upstream</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryRest</a>::<wbr><a href="../../index.html">Fact</a>::<wbr><a href="../index.html">Upstream</a></div><h1>Module <span>Effect<wbr>Claims</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryRest/Fact/Upstream/EffectClaims.rs.html#1-62">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="factupstreameffectclaims-the-trackeffect-claim-table-reflected-from-source"><a class="doc-anchor" href="#factupstreameffectclaims-the-trackeffect-claim-table-reflected-from-source">§</a>Fact::Upstream::EffectClaims: the Track/Effect claim table reflected from source</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li>Declares the leaves: <code>Row</code> (<code>{ Domain, Method, Kind, Known }</code>), <code>Write</code>
+(the JSON table), <code>Alias</code> (domain-to-wire prefix aliases), <code>Normalise</code>
+(comparison spelling), <code>Resolves</code> (does an exact claim name a wire),
+<code>WireRow</code>/<code>Wires</code> (the channel table read), <code>Generated</code> (the committed
+generated rows), <code>Prune</code> (the retired exact-claim filter), <code>CurrentArms</code>
+(the domain constructor reader), <code>Array</code>, <code>Delegates</code>, <code>Function</code>, <code>Find</code>,
+<code>Forms</code>, <code>ExprForms</code>, <code>Arms</code>, <code>Patterns</code>, <code>IsMethod</code> and <code>Literal</code> (the
+<code>syn</code> readers).</li>
+<li><code>Fn(&lt;domains dir&gt;, &lt;channel file&gt;) -&gt; Result&lt;Vec&lt;Row::Struct&gt;, String&gt;</code>:
+parses every domain under Mountain’s <code>Track/Effect/CreateEffectForRequest</code>
+with <code>syn</code>, extracts the method strings its predicate accepts and the
+literal arms its effect constructor dispatches, and resolves each exact
+string against the wire vocabulary owned by <code>Common::IPC::Channel</code>.</li>
+<li>A domain is a leaf directory <code>&lt;Name&gt;/</code> with <code>Matches.rs</code> (predicate <code>Fn</code>)
+and normally <code>CreateEffect.rs</code> (constructor <code>Fn</code>), or a legacy flat
+<code>&lt;Name&gt;.rs</code> with <code>Matches</code> and <code>CreateEffect</code>. The domain name is the
+directory name or file stem; only top-level entries are scanned, so helper
+directories without <code>Matches.rs</code> and <code>MainThread</code>’s subdomain directories
+are not domains, and a thin router contributes no duplicate rows.</li>
+<li><code>CreateEffect</code> match arms are the claim source for a domain whose
+predicate carries no literal (the generated <code>Claims</code> shape), so such a
+domain can switch to <code>Claims</code> without circularity; a domain whose
+predicate has a literal keeps that predicate as its authority.</li>
+<li>A domain whose predicate delegates to <code>crate::EffectClaims::Matches</code> or
+<code>Claims</code> keeps its reflected kind (<code>Exact</code>/<code>Prefix</code>/<code>Suffix</code>/<code>Gate</code>) from
+the committed generated <code>Rows</code> table (<code>Generated/Rest/EffectClaims.rs</code>
+under the domains’ <code>Configuration</code> ancestor), so switching a prefix domain
+does not lose its prefix claim on the next fact scan. Its <code>Exact</code> rows are
+pruned against the current <code>CreateEffect</code> literal arms (including nested
+family constructors), so a retired handler’s stale exact claim is dropped
+on the next scan while pattern claims stay.</li>
+<li><code>MUST</code> derive every claim from the parsed module AST (<code>syn::File</code>), never
+by byte or line scanning (mechanism: <code>syn</code> items, <code>ExprMatch</code> arms, <code>Pat</code>
+literals); no wire name is listed here.</li>
+<li>Refuses an unreadable domain directory, leaf/legacy module or channel
+file, and an unparseable leaf/legacy module or channel file with <code>Err</code>
+(mechanism: <code>Result</code>); a module without its predicate function is skipped,
+never guessed.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li><code>CreateEffect</code> arm scanning reads only literal patterns at the outer
+<code>match MethodName</code>; a guard or binding arm is not a claim.</li>
+<li>Vocabulary resolution is a normalised comparison (case, <code>.</code> and <code>:</code> folded
+to <code>:</code>); a domain alias whose prefix differs (<code>Authentication</code> vs <code>auth</code>)
+still reports <code>Known == false</code>.</li>
+</ul>
+<p>Because: the claim table was hand-listed in every domain’s <code>Matches</code> and
+duplicated the IPC vocabulary; reflecting it makes the build the single
+author of the routing facts.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Contract/index.html" title="mod LibraryRest::Fact::Upstream::EffectClaims::Contract">Contract</a></dt><dd>Contract: category router</dd><dt><a class="mod" href="Fn/index.html" title="mod LibraryRest::Fact::Upstream::EffectClaims::Fn">Fn</a></dt><dd>Fact::Upstream::EffectClaims::Fn: reflect every domain’s claim predicate and arms</dd><dt><a class="mod" href="Pattern/index.html" title="mod LibraryRest::Fact::Upstream::EffectClaims::Pattern">Pattern</a></dt><dd>Pattern: category router</dd><dt><a class="mod" href="Syntax/index.html" title="mod LibraryRest::Fact::Upstream::EffectClaims::Syntax">Syntax</a></dt><dd>Syntax: category router</dd></dl></section></div></main></body></html>

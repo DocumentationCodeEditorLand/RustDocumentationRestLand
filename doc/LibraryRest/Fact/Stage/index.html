@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="The lock and staged all-or-nothing write of one fact generation."><title>LibraryRest::Fact::Stage - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Stage</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Stage</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#factstage-the-all-or-nothing-staged-write-of-one-fact-generation" title="Fact::Stage: the all-or-nothing staged write of one fact generation">Fact::Stage: the all-or-nothing staged write of one fact generation</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#structs">Module Items</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Fact</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">LibraryRest</a>::<wbr><a href="../index.html">Fact</a></div><h1>Module <span>Stage</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/LibraryRest/Fact/Stage.rs.html#1-228">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>The lock and staged all-or-nothing write of one fact generation.</p>
+<h2 id="factstage-the-all-or-nothing-staged-write-of-one-fact-generation"><a class="doc-anchor" href="#factstage-the-all-or-nothing-staged-write-of-one-fact-generation">§</a>Fact::Stage: the all-or-nothing staged write of one fact generation</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Begin(&lt;Final&gt;, &lt;Store&gt;) -&gt; Result&lt;Stage, String&gt;</code>: takes the fact
+generation lock (<code>&lt;Final&gt;/.fact.lock</code>) and creates a unique staging
+directory beside the final tree (<code>&lt;Final&gt;/.staging-&lt;pid&gt;-&lt;nanos&gt;</code>). A
+second generation waits for the lock (bounded wait); a lock older than one
+hour is treated as stale.</li>
+<li><code>Dir()</code>: the staging directory every writer receives instead of the final
+directory.</li>
+<li><code>Commit(&lt;Scanned&gt;, &lt;Skipped&gt;)</code>: builds the snapshot from the staged files
+(<code>Fact::Manifest::Commit_From</code>), writes any staged table whose bytes
+differ into the final directory through <code>Hosted::File::WriteChangedAtomic</code>
+(the fact pass stages no JSON table, so this is normally empty), and
+publishes the snapshot as the typed <code>Store::Upstream::FactSnapshot</code>
+metadata row LAST as the commit marker. On any error the snapshot row is
+not written; the next freshness check reports the missing snapshot and
+regenerates.</li>
+<li><code>Drop</code>: removes the staging directory and releases the lock when the stage
+was not committed; a failed generation therefore leaves the final fact
+tree untouched.</li>
+<li><code>MUST</code> never write into the final tree before every staged pass succeeded:
+<code>Fact::Fn</code> only calls <code>Commit</code> when no required pass failed.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Each table replacement is atomic (rename); the set of tables is
+all-or-nothing by the manifest-last protocol, not one filesystem
+transaction. A crash between table renames leaves the old manifest, which
+the freshness gate reports as <code>table-digest</code> and regenerates.</li>
+<li>The lock is advisory between processes that both use <code>Fact::Stage</code>; it is
+not a filesystem lock shared with arbitrary readers.</li>
+<li>It does not fsync; see <code>Hosted::File::WriteAtomic</code>.</li>
+</ul>
+</div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Stage.html" title="struct LibraryRest::Fact::Stage::Stage">Stage</a></dt><dd>One in-progress staged fact generation.</dd></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.Begin.html" title="fn LibraryRest::Fact::Stage::Begin">Begin</a></dt><dd>Take the fact generation lock and create the staging directory.</dd></dl></section></div></main></body></html>

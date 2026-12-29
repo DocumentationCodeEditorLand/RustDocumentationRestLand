@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `Element\Rest\Configuration\Source\Server.rs`."><title>Server.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">LibraryRest/</div>Server.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-2"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! # Server: compile the VS Code server tree, then place what it runs with
+<a href=#2 id=2 data-nosnippet>2</a>//!
+<a href=#3 id=3 data-nosnippet>3</a>//! ## Contract
+<a href=#4 id=4 data-nosnippet>4</a>//!
+<a href=#5 id=5 data-nosnippet>5</a>//! - `Product() -&gt; crate::Flavor::Enum`: reads the `Product` environment gate
+<a href=#6 id=6 data-nosnippet>6</a>//!   and parses it as a `Flavor`.
+<a href=#7 id=7 data-nosnippet>7</a>//! - `Fn() -&gt; anyhow::Result&lt;()&gt;`: recovers/clears staging, compiles the
+<a href=#8 id=8 data-nosnippet>8</a>//!   dependency `src` tree into `out/`, then runs carry, transform, generate,
+<a href=#9 id=9 data-nosnippet>9</a>//!   place, manifest and extension phases in order and swaps the staged tree
+<a href=#10 id=10 data-nosnippet>10</a>//!   into the final target.
+<a href=#11 id=11 data-nosnippet>11</a>//! - `MUST` refuse a failed compile before any placement (mechanism: `?` on
+<a href=#12 id=12 data-nosnippet>12</a>//!   `Compiler::Lifecycle::Run::Fn::Fn`).
+<a href=#13 id=13 data-nosnippet>13</a>//! - `MUST` write every phase to the staging root and touch the final target
+<a href=#14 id=14 data-nosnippet>14</a>//!   only at the swap (mechanism: `Layout::Struct { Target: StagingRoot, .. }`
+<a href=#15 id=15 data-nosnippet>15</a>//!   and `Staging::Swap::Fn`).
+<a href=#16 id=16 data-nosnippet>16</a>//! - Refuses an I/O or phase error as `Err` (mechanism: `anyhow::Result`).
+<a href=#17 id=17 data-nosnippet>17</a>//! - The file-level passes write their one-file modules into the staged tree:
+<a href=#18 id=18 data-nosnippet>18</a>//!   `Rewrite::Shapes::Payload::Apply::Files::Fn` (stylesheet payloads and the
+<a href=#19 id=19 data-nosnippet>19</a>//!   webview shell), `Expose::Accessor::Files::Fn`
+<a href=#20 id=20 data-nosnippet>20</a>//!   (`vs/workbench/browser/CELExposeAccessor.js`, the module
+<a href=#21 id=21 data-nosnippet>21</a>//!   `Expose::Patch::Fn::Fn` imports), and the `Substitute::Install` (the
+<a href=#22 id=22 data-nosnippet>22</a>//!   telemetry, update and extension-gallery providers), the
+<a href=#23 id=23 data-nosnippet>23</a>//!   `Builtin`/`Static`/`Search`/`Telemetry`/`Asset` passes; each is marker- or
+<a href=#24 id=24 data-nosnippet>24</a>//!   content-guarded and skipped by `Disable`. `Static` teaches the compiled
+<a href=#25 id=25 data-nosnippet>25</a>//!   Node web client server to serve the origin-root `/Static/*` layout
+<a href=#26 id=26 data-nosnippet>26</a>//!   (`/Static/Application/vs/*` from `out/vs/*`, the manifest and extension
+<a href=#27 id=27 data-nosnippet>27</a>//!   trees from the Rest root) that Rest's worker/iframe rewrites and builtin
+<a href=#28 id=28 data-nosnippet>28</a>//!   scanner already request.
+<a href=#29 id=29 data-nosnippet>29</a>//! - `MUST` generate the Agent Host browser credential bundle into
+<a href=#30 id=30 data-nosnippet>30</a>//!   `&lt;Target&gt;/&lt;Out&gt;/vs/platform/agentHost/browser/agentHostCryptoModule.js`
+<a href=#31 id=31 data-nosnippet>31</a>//!   from upstream's `build/next/agentHostCryptoEntry.ts` during the generated
+<a href=#32 id=32 data-nosnippet>32</a>//!   phase (`Server::Run::Fn` calls `Server::Generated::Agent_Host_Crypto::Fn`
+<a href=#33 id=33 data-nosnippet>33</a>//!   right after `Server::Generated::Fn`), after the runtime packages are
+<a href=#34 id=34 data-nosnippet>34</a>//!   placed so Rolldown resolves `libsodium-wrappers` and `@hpke/core` from the
+<a href=#35 id=35 data-nosnippet>35</a>//!   tree's own `node_modules`; a missing entry or bundle fails the build.
+<a href=#36 id=36 data-nosnippet>36</a>//! - `MUST` omit the `vsda` package from the placed runtime dependencies and
+<a href=#37 id=37 data-nosnippet>37</a>//!   print `vsda\tomitted` naming the consequence (mechanism: the package
+<a href=#38 id=38 data-nosnippet>38</a>//!   filter and the `Vsda_Omitted` note). `vsda` is VS Code's signing module;
+<a href=#39 id=39 data-nosnippet>39</a>//!   the workspace copy is a stub with no `validator`/`signer` exports, and the
+<a href=#40 id=40 data-nosnippet>40</a>//!   server calls `new vsda.validator()` on every WebSocket upgrade when the
+<a href=#41 id=41 data-nosnippet>41</a>//!   directory exists, which throws and drops the connection. With the
+<a href=#42 id=42 data-nosnippet>42</a>//!   directory absent the server sets `_vsdaMod = null` and accepts the
+<a href=#43 id=43 data-nosnippet>43</a>//!   unsigned handshake.
+<a href=#44 id=44 data-nosnippet>44</a>//! - `MUST NOT` stage upstream tests in a default build: the test stage is
+<a href=#45 id=45 data-nosnippet>45</a>//!   compiled only with the off-by-default `TestStage` Cargo feature, and even
+<a href=#46 id=46 data-nosnippet>46</a>//!   then only when `LandTestMode` is truthy (`1`, `on`, `true`, `yes`). Only
+<a href=#47 id=47 data-nosnippet>47</a>//!   under both does `Fn` call `Test::Stage::Run::Fn(&amp;Paths, &amp;Profile.Config)`
+<a href=#48 id=48 data-nosnippet>48</a>//!   after every product phase and before `Staging::Swap::Fn`, adding the
+<a href=#49 id=49 data-nosnippet>49</a>//!   selected upstream test roots and the `vs/land-test` harness/manifest to
+<a href=#50 id=50 data-nosnippet>50</a>//!   the staged tree (mechanism: the module and the single call site are
+<a href=#51 id=51 data-nosnippet>51</a>//!   `#[cfg(feature = "TestStage")]`, and the call is inside `if TestMode`).
+<a href=#52 id=52 data-nosnippet>52</a>//!   With the feature or the gate off the staged tree is the product tree, byte
+<a href=#53 id=53 data-nosnippet>53</a>//!   for byte.
+<a href=#54 id=54 data-nosnippet>54</a>//! - Declares two category routers and re-exports each so `Server::&lt;Child&gt;`
+<a href=#55 id=55 data-nosnippet>55</a>//!   keeps naming every module directly: `Build` (`Run`, `Staging`, `Carry`,
+<a href=#56 id=56 data-nosnippet>56</a>//!   `File`, `Map` and `Polyfill`) and `Tree` (`Gate`, `Dependency`,
+<a href=#57 id=57 data-nosnippet>57</a>//!   `Generated`, `Product` and `Stylesheet`).
+<a href=#58 id=58 data-nosnippet>58</a>//!
+<a href=#59 id=59 data-nosnippet>59</a>//! ## Limits
+<a href=#60 id=60 data-nosnippet>60</a>//!
+<a href=#61 id=61 data-nosnippet>61</a>//! - Reads the `Product`, `ProductFlavor`, `Clean`, `Disable`, `SourceMaps` and
+<a href=#62 id=62 data-nosnippet>62</a>//!   `LandTestMode` environment flags; a caller cannot supply the layout as a
+<a href=#63 id=63 data-nosnippet>63</a>//!   value yet.
+<a href=#64 id=64 data-nosnippet>64</a>//! - Producer records are written only when `../../Target/Knowledge.redb`
+<a href=#65 id=65 data-nosnippet>65</a>//!   exists; a failed record prints and does not fail the build.
+<a href=#66 id=66 data-nosnippet>66</a>//! - Does not roll back a failed phase; the final target is untouched until
+<a href=#67 id=67 data-nosnippet>67</a>//!   `Staging::Swap::Fn`.
+<a href=#68 id=68 data-nosnippet>68</a>//! - Does not sign the WebSocket handshake: no real `vsda` signing module is
+<a href=#69 id=69 data-nosnippet>69</a>//!   available in this workspace, so the served tree deliberately performs the
+<a href=#70 id=70 data-nosnippet>70</a>//!   unsigned handshake. Replacing the workspace stub with a real `vsda`
+<a href=#71 id=71 data-nosnippet>71</a>//!   package and relaxing this omission filter to place it is the path to a
+<a href=#72 id=72 data-nosnippet>72</a>//!   signed handshake; `Rest` cannot verify or mint signatures itself.
+<a href=#73 id=73 data-nosnippet>73</a>//!
+<a href=#74 id=74 data-nosnippet>74</a>//! Implementation detail: `Exclude` is the compile exclusion list used only by
+<a href=#75 id=75 data-nosnippet>75</a>//! `Fn`.
+<a href=#76 id=76 data-nosnippet>76</a>//!
+<a href=#77 id=77 data-nosnippet>77</a>//! Cohesive mechanism: `Fn` owns the ordered phase sequence and the `Product`
+<a href=#78 id=78 data-nosnippet>78</a>//! gate shared with `Product`.
+<a href=#79 id=79 data-nosnippet>79</a>//!
+<a href=#80 id=80 data-nosnippet>80</a>//! Because: the layout, gates and phase order are one mutation's facts, not
+<a href=#81 id=81 data-nosnippet>81</a>//! values spread across a shell script, JSON config and CLI flags.
+<a href=#82 id=82 data-nosnippet>82</a>
+<a href=#83 id=83 data-nosnippet>83</a></span><span class="kw">pub mod </span>Build;
+<a href=#84 id=84 data-nosnippet>84</a>
+<a href=#85 id=85 data-nosnippet>85</a><span class="kw">pub mod </span>Tree;
+<a href=#86 id=86 data-nosnippet>86</a>
+<a href=#87 id=87 data-nosnippet>87</a><span class="kw">pub use </span>Build::<span class="kw-2">*</span>;
+<a href=#88 id=88 data-nosnippet>88</a><span class="kw">pub use </span>Tree::<span class="kw-2">*</span>;
+</code></pre></div></section></main></body></html>

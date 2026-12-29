@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Fact::Upstream::EffectClaims::Fn: reflect every domain’s claim predicate and arms"><title>LibraryRest::Fact::Upstream::EffectClaims::Fn - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Fn</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Fn</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#factupstreameffectclaimsfn-reflect-every-domains-claim-predicate-and-arms" title="Fact::Upstream::EffectClaims::Fn: reflect every domain’s claim predicate and arms">Fact::Upstream::EffectClaims::Fn: reflect every domain’s claim predicate and arms</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#functions">Module Items</a></h3><ul class="block"><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Fact::<wbr>Upstream::<wbr>Effect<wbr>Claims</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../../index.html">LibraryRest</a>::<wbr><a href="../../../index.html">Fact</a>::<wbr><a href="../../index.html">Upstream</a>::<wbr><a href="../index.html">EffectClaims</a></div><h1>Module <span>Fn</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../../src/LibraryRest/Fact/Upstream/EffectClaims/Fn.rs.html#1-265">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="factupstreameffectclaimsfn-reflect-every-domains-claim-predicate-and-arms"><a class="doc-anchor" href="#factupstreameffectclaimsfn-reflect-every-domains-claim-predicate-and-arms">§</a>Fact::Upstream::EffectClaims::Fn: reflect every domain’s claim predicate and arms</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Fn(&lt;domains dir&gt;, &lt;channel file&gt;) -&gt; Result&lt;Vec&lt;Row::Struct&gt;, String&gt;</code>:
+parses every domain under Mountain’s <code>Track/Effect/CreateEffectForRequest</code>
+with <code>syn</code>, extracts the method strings its predicate accepts and the
+literal arms its effect constructor dispatches, and resolves each exact
+string against the wire vocabulary owned by <code>Common::IPC::Channel</code>.</li>
+<li>A domain is either a leaf directory <code>&lt;Name&gt;/</code> containing <code>Matches.rs</code>
+(predicate <code>Fn</code>) and normally <code>CreateEffect.rs</code> (constructor <code>Fn</code>), or a
+legacy flat module <code>&lt;Name&gt;.rs</code> containing <code>Matches</code> and <code>CreateEffect</code>
+under those old names. The domain name is the directory name or file stem.
+A leaf directory and its thin <code>&lt;Name&gt;.rs</code> router contribute one domain,
+never duplicate rows.</li>
+<li>Scans only top-level entries of the domains directory: directories without
+<code>Matches.rs</code> (such as <code>Utilities</code> and <code>Domains</code>) are skipped, and
+<code>MainThread</code>’s subdomain directories are not recursed into. Legacy flat
+files without <code>Matches</code> (thin routers) are skipped, and <code>Utilities.rs</code> is
+skipped by name.</li>
+<li>Leaf predicates and constructors go through the same Syntax readers as
+legacy modules: a predicate that delegates to <code>crate::EffectClaims</code> reads
+the generated <code>Rows</code> for the domain and prunes every <code>Exact</code> row whose
+method is not among the current <code>CreateEffect</code> literal arms (including
+nested family constructors), while <code>Prefix</code>, <code>Suffix</code> and <code>Gate</code> rows
+stay. A generated table whose only rows are <code>Gate</code> placeholders falls back
+to the constructor’s current literal arms, so a delegated domain that was
+previously empty gains its claims on the next reflection instead of
+staying a wildcard forever. Otherwise its literal forms and the
+constructor’s literal match arms are read. A module without its predicate
+function is skipped, never guessed.</li>
+<li>Refuses an unreadable domain directory, leaf/legacy module or channel
+file, and an unparseable leaf/legacy module or channel file with <code>Err</code>.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li><code>CreateEffect</code> arm scanning reads only literal patterns at the outer
+<code>match MethodName</code>; a guard or binding arm is not a claim.</li>
+<li>Vocabulary resolution is a normalised comparison; a domain alias whose
+prefix differs still reports <code>Known == false</code>.</li>
+<li>Reads only top-level domain entries; a nested <code>Matches.rs</code> (for example
+under <code>MainThread</code>’s family directories) is not a domain.</li>
+</ul>
+</div></details><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.Fn.html" title="fn LibraryRest::Fact::Upstream::EffectClaims::Fn::Fn">Fn</a></dt><dd>Reflect every domain’s predicate and effect constructor arms into claim
+rows.</dd></dl></section></div></main></body></html>

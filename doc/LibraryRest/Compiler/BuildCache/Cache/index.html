@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Build::Cache: content-addressed skip cache for the build script’s TypeScript compiles"><title>LibraryRest::Compiler::BuildCache::Cache - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Cache</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Cache</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#buildcache-content-addressed-skip-cache-for-the-build-scripts-typescript-compiles" title="Build::Cache: content-addressed skip cache for the build script’s TypeScript compiles">Build::Cache: content-addressed skip cache for the build script’s TypeScript compiles</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Compiler::<wbr>Build<wbr>Cache</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryRest</a>::<wbr><a href="../../index.html">Compiler</a>::<wbr><a href="../index.html">BuildCache</a></div><h1>Module <span>Cache</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryRest/Build/Cache.rs.html#1-1317">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="buildcache-content-addressed-skip-cache-for-the-build-scripts-typescript-compiles"><a class="doc-anchor" href="#buildcache-content-addressed-skip-cache-for-the-build-scripts-typescript-compiles">§</a>Build::Cache: content-addressed skip cache for the build script’s TypeScript compiles</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Enabled() -&gt; bool</code>: true by default; disabled only when
+<code>LAND_REACTOR_BUILD</code> is <code>0</code>, <code>false</code>, <code>off</code>, <code>no</code> or <code>disabled</code>. When
+disabled the build never reads or writes the cache and <code>Compile::Fn</code> keeps
+its existing parse/transform/codegen/write path.</li>
+<li><code>Session::Of(File, Out, Format, Source) -&gt; Option&lt;Session&gt;</code>: with the gate
+on, resolve the process context and key one compile by the normalized
+output path, the generator identity (format version, <code>Compile.rs</code> source
+digest, crate version, best-effort <code>Cargo.lock</code> and <code>Syntactic</code> TypeScript
+source digests), the effective module format, the source path/extension
+and the exact source bytes. <code>None</code> when the gate is off, <code>OUT_DIR</code> is
+absent or the output path cannot be keyed.</li>
+<li><code>Session::Begin() -&gt; Decision</code>: read the typed <code>Hosted::Cache::Manager</code>
+entry for this output (<code>rest-build</code> namespace); when the entry records
+this input digest and the existing output file’s SHA-256 equals the
+recorded output digest, <code>Hit</code> (skip compile and write); when the input
+digest matches but the output is missing or altered, <code>Restore</code> the
+verified content-addressed object bytes when present, else <code>Compile</code> to
+repair; otherwise a miss that compiles.</li>
+<li><code>Session::Restore(Bytes)</code> / <code>Session::Finish(Code)</code>: write the output
+atomically (sibling temp file then rename, creating parents); <code>Finish</code>
+also stores the object blob, publishes the typed manager entry atomically,
+then collects dead/aged/over-cap rows, orphan objects and stale temp files
+through the manager’s guarded API.</li>
+<li><code>Context::For_Target(Target) -&gt; Option&lt;Context&gt;</code>: resolve the same cache
+directory, limits and process counters for a caller that owns an output
+tree instead of the build script’s <code>OUT_DIR</code> (<code>None</code> when the gate is off
+or the current directory cannot be read).</li>
+<li><code>Tree_Session::Of(Context, Namespace, Out, Input) -&gt; Option&lt;Tree_Session&gt;</code>: key a whole output tree under <code>&lt;Namespace&gt;</code> with
+name <code>&lt;Out relative to Target&gt;</code>; <code>Begin(Current_Output_Digest)</code> applies
+the same hit/restore/miss decision as <code>Session::Begin</code> except that the
+caller computes the digest of the expected output files, and
+<code>Finish(Archive)</code> records a verified tree object without writing an output
+file itself. Extension compilation uses the <code>extension-tree</code> namespace and
+runtime package placement uses the <code>extension-packages</code> namespace.</li>
+<li><code>MUST</code> never fail a build because cache I/O failed: an unreadable,
+malformed, stale or unwritable manager entry or object degrades to a
+miss/compile and the existing output write still runs. Output write
+failures still propagate.</li>
+<li><code>MUST</code> bound cache growth: after recording a miss, collection removes dead
+rows whose object and output are both gone (guarded <code>Manager::Evict</code>),
+collects rows older than <code>LAND_REACTOR_REST_CACHE_MAX_AGE_SECS</code> (default
+30 days) or beyond <code>LAND_REACTOR_REST_CACHE_MAX_ENTRIES</code> (default 4096)
+through <code>Manager::Collect_Keeping</code> (oldest-used first, ties by logical
+path), evicts rows beyond <code>LAND_REACTOR_REST_CACHE_MAX_BYTES</code> (default 512
+MiB of referenced object files) through guarded <code>Manager::Evict</code>, removes
+orphan object files no row references once older than the temp grace, and
+sweeps stale <code>.land-cache-*</code> temp files through the manager. <code>0</code> disables
+the matching entry/age/size cap; the just-recorded row is protected from
+every eviction. Collection only edits manager entries, this cache’s own
+objects and temp files; it never deletes an output file.</li>
+<li><code>MUST</code> serialize collection and last-used refreshes with the shared
+manager lock <code>&lt;dir&gt;/.land-cache.lock</code>; entry publication is an atomic
+temp-sibling rename, so a busy lock never loses the output or blocks a
+record. Contention waits <code>LAND_REACTOR_REST_CACHE_LOCK_MS</code> (default 2000
+ms) for collection and then leaves collection best effort; a lock older
+than <code>LAND_REACTOR_REST_CACHE_LOCK_STALE_MS</code> (default 300000 ms) may be
+stolen. Hits read the atomically replaced entry without the lock and
+refresh their last-used time through <code>Manager::Refresh</code> at most once per
+<code>LAND_REACTOR_REST_CACHE_REFRESH_SECS</code> (default 300 s) using a
+non-blocking lock attempt.</li>
+<li>Counters <code>Hits</code>, <code>Misses</code>, <code>Repairs</code> (a row matched this input digest but
+its output was missing or altered) and <code>Pruned</code> (<code>Evicted</code> rows plus
+<code>Temps</code> and orphan <code>Objects</code> removed) live in fixed-size atomics and are
+readable through <code>Counters::Snapshot</code>. <code>LAND_REACTOR_REST_CACHE_TRACE=1</code>
+prints one <code>[land-reactor-build] rest-build-cache ...</code> line per decision
+and per non-empty collection to stderr; <code>Report()</code> prints one summary line
+when the gate is on.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>The build script’s <code>Compile::Fn</code> caches single output files. Extension
+compilation and CommonJS conversion use <code>Tree_Session</code> for a whole final
+<code>.js</code> tree when <code>Extension::Compile</code> opts in under the same gate
+(<code>extension-tree</code> namespace), and <code>Extension::Packages</code> uses it for the
+placed runtime package file tree (<code>extension-packages</code> namespace): the
+resolved closure’s source files, names, aliases, exclusions and generator
+identity key the archive, and only files the placement copies are
+restored. Tree archives are stored in the same <code>objects/</code> directory under
+their own content digest and bounded by the same collection limits.
+Artifact placement and extension manifest derivation remain external
+side-effect stages and never use this cache.</li>
+<li>The cache directory is <code>LAND_REACTOR_REST_CACHE</code> (absolute, or relative to
+the workspace root) or
+<code>&lt;workspace&gt;/Target/build-reactor/rest-build-cache</code>; the workspace root is
+the nearest ancestor <code>Cargo.toml</code> with a <code>[workspace]</code> table. Single
+output records live in the <code>rest-build</code> manager namespace with name the
+output path relative to <code>OUT_DIR</code> (absolute only when outside it), so a
+new <code>OUT_DIR</code> can restore verified objects without recompiling; tree
+records live in the <code>extension-tree</code> and <code>extension-packages</code> namespaces.</li>
+<li>Cache layout: manager entries under <code>entries/&lt;namespace&gt;/&lt;slot&gt;/...</code>
+(<code>land.cache-entry/1</code> envelope with producer <code>FORMAT</code>, source the input
+digest and typed payload <code>{ Input, Output }</code>); <code>objects/&lt;digest&gt;.js</code>
+stores verified output bytes or a caller-owned tree archive;
+<code>&lt;dir&gt;/.land-cache.lock</code> is the manager lock and <code>.land-cache-*</code> is the
+temp prefix. The retired <code>manifest.tsv</code> and <code>.land-rest-cache.lock</code> are
+inert unknown files. Unknown files in the cache directory and objects
+directory are left untouched.</li>
+<li>The generator fingerprint is best effort: <code>Compile.rs</code> content, crate
+version and format tags are always included; <code>Cargo.lock</code> and the
+<code>Substrate/Syntactic/Source/TypeScript</code> tree are included when they exist
+beside the workspace. An external OXC change without a lockfile change is
+not observed; bump <code>FORMAT</code> or <code>GENERATOR</code> when codegen changes outside
+<code>Compile.rs</code>.</li>
+<li>The lock is advisory (<code>create_new</code> plus mtime-based stale detection); a
+process paused longer than the stale threshold can lose its lock, so
+commits stay best effort and temp files younger than the grace period are
+never pruned. A concurrent writer’s just-written object is protected from
+orphan collection by the same grace period.</li>
+</ul>
+</div></details></section></div></main></body></html>

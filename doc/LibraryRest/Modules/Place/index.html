@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Place every package in the closure of `Names` into `Destination`."><title>LibraryRest::Modules::Place - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Place</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Place</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#modulesplace-place-every-package-in-the-closure-of-the-requirements" title="Modules::Place: place every package in the closure of the requirements">Modules::Place: place every package in the closure of the requirements</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#structs">Module Items</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Modules</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">LibraryRest</a>::<wbr><a href="../index.html">Modules</a></div><h1>Module <span>Place</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/LibraryRest/Modules/Place.rs.html#1-1271">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Place every package in the closure of <code>Names</code> into <code>Destination</code>.</p>
+<h2 id="modulesplace-place-every-package-in-the-closure-of-the-requirements"><a class="doc-anchor" href="#modulesplace-place-every-package-in-the-closure-of-the-requirements">§</a>Modules::Place: place every package in the closure of the requirements</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Fn(&lt;Names&gt;, &lt;Destination&gt;, &lt;Aliases&gt;)</code>: place the closure of
+unconstrained (<code>*</code>) requirements into the <code>node_modules</code> directory
+<code>&lt;Destination&gt;</code>.</li>
+<li><code>Scoped(&lt;Requirements&gt;, &lt;Root&gt;, &lt;Aliases&gt;)</code>: place the closure of
+range-bearing requirements under <code>&lt;Root&gt;</code> (the directory that contains
+<code>node_modules</code> and each scoped extension directory).</li>
+<li><code>MUST</code> resolve every edge against the range declared by its requiring
+manifest: a package is chosen only when its installed version satisfies
+that range; a pnpm virtual-store sibling that does not satisfy the range
+is not accepted merely because it is the first one found (mechanism:
+<code>Semver::Satisfies</code>, <code>Catalog::Of</code> and <code>Choose</code>).</li>
+<li><code>MUST</code> keep one hoisted copy per package name at <code>&lt;Root&gt;/node_modules</code> (or
+<code>&lt;Destination&gt;</code> for <code>Fn</code>) and place a compatible alternative in the
+requiring package’s own <code>node_modules/&lt;name&gt;</code> whenever the hoisted copy
+does not satisfy the requiring manifest’s range, so Node resolves the
+declared version from that package (mechanism: the fixed-point nesting
+pass over <code>Placements</code> and <code>Resolve_Placed</code>).</li>
+<li><code>MUST</code> hoist the version that satisfies the most top-level requirements
+(shared unscoped requirements first, then scoped extension requirements,
+then all transitive demands); ties prefer the workspace-root installed
+version and then the higher version (mechanism: <code>Better</code> and
+<code>Version_Order</code>).</li>
+<li><code>MUST</code> give a scoped requirement whose range the hoisted version does not
+satisfy its own copy under <code>&lt;Root&gt;/&lt;scope&gt;/node_modules/&lt;name&gt;</code>, so a
+built-in extension can carry a version conflicting with another built-in
+(mechanism: the scoped placement pass).</li>
+<li><code>MUST</code> place every package that loads the extension API (<code>vscode</code>) from
+runtime JavaScript, detected by the shared OXC
+<code>Syntactic::TypeScript::Rewrite::Import_Specifier::Fn</code> walk (static
+imports/exports, literal dynamic <code>import()</code> and literal <code>require()</code>), and
+every package that transitively depends on one, inside each consuming
+extension’s own directory (<code>&lt;Root&gt;/&lt;scope&gt;/node_modules/...</code>), even when
+the hoisted copy would satisfy the declared range. The extension host
+attributes <code>vscode</code> imports to an extension by the requiring file’s path;
+a shared <code>extensions/node_modules</code> copy falls back to
+<code>nullExtensionDescription</code>, which makes every notification from e.g.
+<code>vscode-languageclient</code> show “Null Extension Description” (mechanism:
+<code>Requires_VSCode</code> and <code>Loads_VSCode</code>).</li>
+<li><code>MUST</code> prefer an exact version pin (<code>0.0.2-205</code>) over another version with
+the same numeric core when the suffix differs (mechanism: <code>Exact</code>).</li>
+<li><code>MUST</code> follow <code>dependencies</code> and <code>optionalDependencies</code>; an optional
+dependency that is absent or rejects the host through <code>os</code>/<code>cpu</code>/<code>libc</code> is
+skipped silently, while a required one that cannot be resolved is reported
+in <code>Missing</code> (mechanism: <code>HostCompatible</code> and the optional flag on the
+queue).</li>
+<li><code>MUST</code> check <code>engines</code> and required peer dependencies and report a
+mismatch as a warning, and report every requirement whose declared range
+no installed version satisfies, while still placing the best candidate so
+the rest of the tree resolves (mechanism: <code>Warnings</code>).</li>
+<li><code>MUST</code> honour an alias <code>(package, placed name)</code> for the hoisted
+destination name (mechanism: <code>Aliases</code> lookup). An alias target that is a
+pure re-export facade (its main module only re-exports its single
+npm-aliased dependency) is replaced by that real dependency, so the alias
+name receives the real distribution’s files, including the TypeScript
+compiler <code>lib/</code> tree language servers read at runtime (mechanism:
+<code>Unwrap_Facade</code>).</li>
+<li><code>MUST</code> exclude per placed package: ordinary packages drop <code>*.d.ts</code> as
+compile-time-only, while a TypeScript compiler distribution (<code>typescript</code>
+or any <code>@typescript/*</code> package) keeps its <code>*.d.ts</code> library files
+(mechanism: <code>Exclusions::Fn</code> with the package’s manifest name).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Does not fail the call on a missing package: it records and reports it,
+then returns <code>Ok(())</code>.</li>
+<li>Candidate versions come from the workspace <code>node_modules</code> roots and their
+pnpm <code>.pnpm</code> virtual stores; a compatible version that is not installed
+cannot be placed and is reported instead.</li>
+<li>Does not read a lockfile; the installed manifests are the source of
+versions and ranges. Prerelease suffixes are ignored by <code>Semver</code> for range
+matching and only used for candidate ordering and exact pins.</li>
+<li>Peer checks report required peers but do not add them to the closure;
+engine checks cover <code>engines.node</code> and <code>engines.npm</code> only.</li>
+</ul>
+</div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Requirement.html" title="struct LibraryRest::Modules::Place::Requirement">Requirement</a></dt><dd>One top-level runtime package requirement.</dd></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.Fn.html" title="fn LibraryRest::Modules::Place::Fn">Fn</a></dt><dd>Place every package in the closure of range-bearing <code>Requirements</code> into
+<code>Destination</code>, hoisting the installed version that satisfies the declared
+range of each top-level requirement. <code>Destination</code> is the <code>node_modules</code>
+directory itself.</dd><dt><a class="fn" href="fn.Scoped.html" title="fn LibraryRest::Modules::Place::Scoped">Scoped</a></dt><dd>Place the closure of range-bearing requirements under <code>Root</code>, the
+directory that contains <code>node_modules</code> and each scoped extension directory
+(<code>&lt;Target&gt;/extensions</code> for the built-ins). A requirement with a <code>Scope</code>
+may get its own compatible copy under <code>&lt;Root&gt;/&lt;scope&gt;/node_modules</code> when
+the hoisted version does not satisfy the extension’s declared range.</dd></dl></section></div></main></body></html>

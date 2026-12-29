@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Manifest_Schema","Request_Schema"]};
