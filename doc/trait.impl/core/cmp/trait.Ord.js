@@ -1,9 +1,0 @@
-(function() {
-    const implementors = Object.fromEntries([["Library",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html\" title=\"trait core::cmp::Ord\">Ord</a> for <a class=\"struct\" href=\"Library/Identity/struct.ModuleID.html\" title=\"struct Library::Identity::ModuleID\">ModuleID</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html\" title=\"trait core::cmp::Ord\">Ord</a> for <a class=\"struct\" href=\"Library/Identity/struct.OperationID.html\" title=\"struct Library::Identity::OperationID\">OperationID</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html\" title=\"trait core::cmp::Ord\">Ord</a> for <a class=\"struct\" href=\"Library/Identity/struct.ResourceID.html\" title=\"struct Library::Identity::ResourceID\">ResourceID</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html\" title=\"trait core::cmp::Ord\">Ord</a> for <a class=\"struct\" href=\"Library/Coordinate/struct.SourceByteOffset.html\" title=\"struct Library::Coordinate::SourceByteOffset\">SourceByteOffset</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html\" title=\"trait core::cmp::Ord\">Ord</a> for <a class=\"struct\" href=\"Library/Identity/struct.SymbolID.html\" title=\"struct Library::Identity::SymbolID\">SymbolID</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html\" title=\"trait core::cmp::Ord\">Ord</a> for <a class=\"struct\" href=\"Library/Coordinate/struct.Utf16Offset.html\" title=\"struct Library::Coordinate::Utf16Offset\">Utf16Offset</a>",0]]]]);
-    if (window.register_implementors) {
-        window.register_implementors(implementors);
-    } else {
-        window.pending_implementors = implementors;
-    }
-})()
-//{"start":59,"fragment_lengths":[1659]}
