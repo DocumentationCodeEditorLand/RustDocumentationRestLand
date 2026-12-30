@@ -17,7 +17,9 @@ error (mechanism: <code>Result</code>).</li>
 <ul>
 <li>Each <code>Build::Fn</code> compiles one file with the default compiler options; the
 <code>compile</code> verb is the one that takes explicit flags.</li>
-<li><code>Workers</code> is <code>REST_WORKERS</code> when a positive integer, otherwise machine
-parallelism (default 4, minimum 1).</li>
+<li><code>Workers</code> resolves the Compiler workload through
+<code>Hosted::Execution::Worker</code> with the typed <code>REST_WORKERS</code> override: the
+memory-aware adaptive default bounded by CPU parallelism and available
+memory, or a positive override clamped to CPU parallelism.</li>
 </ul>
-</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Fn/index.html" title="mod LibraryRest::CLI::Path::Parallel::Fn">Fn</a></dt><dd>CLI::Path::Parallel::Fn: build every entry whose joined path matches</dd><dt><a class="mod" href="Glob_Pattern/index.html" title="mod LibraryRest::CLI::Path::Parallel::Glob_Pattern">Glob_<wbr>Pattern</a></dt><dd>CLI::Path::Parallel::Glob_Pattern: whether the pattern is a glob</dd><dt><a class="mod" href="Machine/index.html" title="mod LibraryRest::CLI::Path::Parallel::Machine">Machine</a></dt><dd>CLI::Path::Parallel::Machine: how many cores the machine reports</dd><dt><a class="mod" href="Workers/index.html" title="mod LibraryRest::CLI::Path::Parallel::Workers">Workers</a></dt><dd>CLI::Path::Parallel::Workers: how many builds may run at once</dd></dl></section></div></main></body></html>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Fn/index.html" title="mod LibraryRest::CLI::Path::Parallel::Fn">Fn</a></dt><dd>CLI::Path::Parallel::Fn: build every entry whose joined path matches</dd><dt><a class="mod" href="Glob_Pattern/index.html" title="mod LibraryRest::CLI::Path::Parallel::Glob_Pattern">Glob_<wbr>Pattern</a></dt><dd>CLI::Path::Parallel::Glob_Pattern: whether the pattern is a glob</dd><dt><a class="mod" href="Workers/index.html" title="mod LibraryRest::CLI::Path::Parallel::Workers">Workers</a></dt><dd>CLI::Path::Parallel::Workers: how many builds may run at once</dd></dl></section></div></main></body></html>

@@ -16,22 +16,26 @@
 <a href=#16 id=16 data-nosnippet>16</a>//!   replayed count stays this run's (mechanism: JSONL read after `Run`).
 <a href=#17 id=17 data-nosnippet>17</a>//! - `MUST` print `Receipts`, `Timeline` and `Changes` keys for `JSON` and only
 <a href=#18 id=18 data-nosnippet>18</a>//!   the human summary otherwise (mechanism: `match` on `JSON`).
-<a href=#19 id=19 data-nosnippet>19</a>//! - Refuses a `Run` or receipt-read error by returning it (mechanism:
-<a href=#20 id=20 data-nosnippet>20</a>//!   `anyhow::Result`).
-<a href=#21 id=21 data-nosnippet>21</a>//!
-<a href=#22 id=22 data-nosnippet>22</a>//! ## Limits
-<a href=#23 id=23 data-nosnippet>23</a>//!
-<a href=#24 id=24 data-nosnippet>24</a>//! - Replays one file per invocation; a multi-file replay is a caller loop.
-<a href=#25 id=25 data-nosnippet>25</a>//! - Reads the real repository with the process `git`.
-<a href=#26 id=26 data-nosnippet>26</a>//!
-<a href=#27 id=27 data-nosnippet>27</a>//! Because: the history recursor is useful from a shell without writing code,
-<a href=#28 id=28 data-nosnippet>28</a>//! and a resumable cursor makes a long replay restartable.
-<a href=#29 id=29 data-nosnippet>29</a>
-<a href=#30 id=30 data-nosnippet>30</a></span><span class="kw">pub mod </span>Fn;
-<a href=#31 id=31 data-nosnippet>31</a>
-<a href=#32 id=32 data-nosnippet>32</a><span class="kw">pub mod </span>Read;
+<a href=#19 id=19 data-nosnippet>19</a>//! - `MUST` treat `Out` (JSONL receipts) and `Cursor` (resumable record) as the
+<a href=#20 id=20 data-nosnippet>20</a>//!   verb's external contract: `Replay::Run::Fn` validates the cursor schema
+<a href=#21 id=21 data-nosnippet>21</a>//!   and refuses a malformed or unknown-revision cursor, and `Read::Fn`
+<a href=#22 id=22 data-nosnippet>22</a>//!   validates every receipt line before building the reports.
+<a href=#23 id=23 data-nosnippet>23</a>//! - Refuses a `Run` or receipt-read error by returning it (mechanism:
+<a href=#24 id=24 data-nosnippet>24</a>//!   `anyhow::Result`).
+<a href=#25 id=25 data-nosnippet>25</a>//!
+<a href=#26 id=26 data-nosnippet>26</a>//! ## Limits
+<a href=#27 id=27 data-nosnippet>27</a>//!
+<a href=#28 id=28 data-nosnippet>28</a>//! - Replays one file per invocation; a multi-file replay is a caller loop.
+<a href=#29 id=29 data-nosnippet>29</a>//! - Reads the real repository with the process `git`.
+<a href=#30 id=30 data-nosnippet>30</a>//!
+<a href=#31 id=31 data-nosnippet>31</a>//! Because: the history recursor is useful from a shell without writing code,
+<a href=#32 id=32 data-nosnippet>32</a>//! and a resumable cursor makes a long replay restartable.
 <a href=#33 id=33 data-nosnippet>33</a>
-<a href=#34 id=34 data-nosnippet>34</a><span class="kw">pub mod </span>Short;
+<a href=#34 id=34 data-nosnippet>34</a></span><span class="kw">pub mod </span>Fn;
 <a href=#35 id=35 data-nosnippet>35</a>
-<a href=#36 id=36 data-nosnippet>36</a><span class="kw">pub mod </span>Slug;
+<a href=#36 id=36 data-nosnippet>36</a><span class="kw">pub mod </span>Read;
+<a href=#37 id=37 data-nosnippet>37</a>
+<a href=#38 id=38 data-nosnippet>38</a><span class="kw">pub mod </span>Short;
+<a href=#39 id=39 data-nosnippet>39</a>
+<a href=#40 id=40 data-nosnippet>40</a><span class="kw">pub mod </span>Slug;
 </code></pre></div></section></main></body></html>

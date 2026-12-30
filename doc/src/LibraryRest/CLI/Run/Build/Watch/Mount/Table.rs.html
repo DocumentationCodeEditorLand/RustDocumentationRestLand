@@ -30,8 +30,8 @@
 <a href=#30 id=30 data-nosnippet>30</a>	<span class="comment">// The user extensions root (`$HOME/.fiddee/extensions`) is served under
 <a href=#31 id=31 data-nosnippet>31</a>	// `/Local/extensions/` so an https dev page can load user-extension assets
 <a href=#32 id=32 data-nosnippet>32</a>	// (icons, themes) without a `vscode-file://` mixed-content block.
-<a href=#33 id=33 data-nosnippet>33</a>	</span><span class="kw">if let </span><span class="prelude-val">Ok</span>(Home) =
-<a href=#34 id=34 data-nosnippet>34</a>		std::env::var(<span class="string">"HOME"</span>).or_else(|<span class="kw">_</span>| std::env::var(<span class="string">"USERPROFILE"</span>))
+<a href=#33 id=33 data-nosnippet>33</a>	</span><span class="kw">if let </span><span class="prelude-val">Some</span>(Home) = Hosted::Environment::Read::String(<span class="string">"HOME"</span>)
+<a href=#34 id=34 data-nosnippet>34</a>		.or_else(|| Hosted::Environment::Read::String(<span class="string">"USERPROFILE"</span>))
 <a href=#35 id=35 data-nosnippet>35</a>	{
 <a href=#36 id=36 data-nosnippet>36</a>		<span class="kw">let </span>User = std::path::PathBuf::from(Home).join(<span class="string">".fiddee/extensions"</span>);
 <a href=#37 id=37 data-nosnippet>37</a>

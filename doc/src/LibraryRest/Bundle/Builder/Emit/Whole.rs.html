@@ -123,7 +123,7 @@
 <a href=#123 id=123 data-nosnippet>123</a>
 <a href=#124 id=124 data-nosnippet>124</a>		<span class="kw">let </span>SourceMapPath = <span class="kw">match </span><span class="kw-2">&amp;</span>Map {
 <a href=#125 id=125 data-nosnippet>125</a>			<span class="prelude-val">Some</span>(JSON) =&gt; {
-<a href=#126 id=126 data-nosnippet>126</a>				All.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"//# sourceMappingURL={Name}.map\n"</span>));
+<a href=#126 id=126 data-nosnippet>126</a>				<span class="kw">let _ </span>= <span class="macro">write!</span>(All, <span class="string">"//# sourceMappingURL={Name}.map\n"</span>);
 <a href=#127 id=127 data-nosnippet>127</a>
 <a href=#128 id=128 data-nosnippet>128</a>				<span class="kw">let </span>Map_Path = <span class="macro">format!</span>(<span class="string">"{}.map"</span>, Destination.display());
 <a href=#129 id=129 data-nosnippet>129</a>
@@ -154,7 +154,7 @@
 <a href=#154 id=154 data-nosnippet>154</a><span class="attr">#[cfg(test)]
 <a href=#155 id=155 data-nosnippet>155</a></span><span class="kw">mod </span>Tests;
 <a href=#156 id=156 data-nosnippet>156</a>
-<a href=#157 id=157 data-nosnippet>157</a><span class="kw">use </span>std::path::Path;
+<a href=#157 id=157 data-nosnippet>157</a><span class="kw">use </span>std::{fmt::Write <span class="kw">as _</span>, path::Path};
 <a href=#158 id=158 data-nosnippet>158</a>
 <a href=#159 id=159 data-nosnippet>159</a><span class="kw">use </span><span class="kw">crate</span>::Bundle::Outcome;
 <a href=#160 id=160 data-nosnippet>160</a><span class="kw">use </span><span class="kw">super</span>::<span class="kw">super</span>::Struct;

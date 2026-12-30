@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["Apply","Package","Refresh_Drag","Rest","Rewrite","Rust","VSCode"]};
+window.SIDEBAR_ITEMS = {"mod":["Apply","Cargo","Package","Refresh_Drag","Rest","Rewrite","Rust","VSCode"]};

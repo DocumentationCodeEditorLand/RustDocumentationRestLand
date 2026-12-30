@@ -40,8 +40,8 @@
 <a href=#40 id=40 data-nosnippet>40</a>	// user-installed one of the same id.
 <a href=#41 id=41 data-nosnippet>41</a>	// `HOME` is the POSIX spelling; native Windows shells set `USERPROFILE`
 <a href=#42 id=42 data-nosnippet>42</a>	// instead, so both roots are read before the user roots are skipped.
-<a href=#43 id=43 data-nosnippet>43</a>	</span><span class="kw">match </span>Hosted::Environment::Read::Os(<span class="string">"HOME"</span>)
-<a href=#44 id=44 data-nosnippet>44</a>		.or_else(|| Hosted::Environment::Read::Os(<span class="string">"USERPROFILE"</span>))
+<a href=#43 id=43 data-nosnippet>43</a>	</span><span class="kw">match </span>Hosted::Environment::Read::OS(<span class="string">"HOME"</span>)
+<a href=#44 id=44 data-nosnippet>44</a>		.or_else(|| Hosted::Environment::Read::OS(<span class="string">"USERPROFILE"</span>))
 <a href=#45 id=45 data-nosnippet>45</a>	{
 <a href=#46 id=46 data-nosnippet>46</a>		<span class="prelude-val">Some</span>(Home) =&gt; {
 <a href=#47 id=47 data-nosnippet>47</a>			<span class="kw">for </span>Each <span class="kw">in </span>[<span class="string">".land"</span>, <span class="string">".fiddee"</span>, <span class="string">".vscode"</span>] {

@@ -17,7 +17,7 @@
 <a href=#17 id=17 data-nosnippet>17</a>	<span class="kw">let </span><span class="kw-2">mut </span>Directories = Vec::new();
 <a href=#18 id=18 data-nosnippet>18</a>
 <a href=#19 id=19 data-nosnippet>19</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Override) =
-<a href=#20 id=20 data-nosnippet>20</a>		Hosted::Environment::Read::Os(<span class="string">"LandBuiltinExtensionCache"</span>)
+<a href=#20 id=20 data-nosnippet>20</a>		Hosted::Environment::Read::OS(<span class="string">"LandBuiltinExtensionCache"</span>)
 <a href=#21 id=21 data-nosnippet>21</a>			.filter(|Each| !Each.is_empty())
 <a href=#22 id=22 data-nosnippet>22</a>	{
 <a href=#23 id=23 data-nosnippet>23</a>		Directories.push(PathBuf::from(Override));
@@ -27,8 +27,8 @@
 <a href=#27 id=27 data-nosnippet>27</a>		Common::Profile::Layout::Build::BuiltinExtensionCacheDirectory::Const,
 <a href=#28 id=28 data-nosnippet>28</a>	));
 <a href=#29 id=29 data-nosnippet>29</a>
-<a href=#30 id=30 data-nosnippet>30</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Home) = Hosted::Environment::Read::Os(<span class="string">"HOME"</span>)
-<a href=#31 id=31 data-nosnippet>31</a>		.or_else(|| Hosted::Environment::Read::Os(<span class="string">"USERPROFILE"</span>))
+<a href=#30 id=30 data-nosnippet>30</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Home) = Hosted::Environment::Read::OS(<span class="string">"HOME"</span>)
+<a href=#31 id=31 data-nosnippet>31</a>		.or_else(|| Hosted::Environment::Read::OS(<span class="string">"USERPROFILE"</span>))
 <a href=#32 id=32 data-nosnippet>32</a>	{
 <a href=#33 id=33 data-nosnippet>33</a>		<span class="kw">let </span>Home = PathBuf::from(Home);
 <a href=#34 id=34 data-nosnippet>34</a>

@@ -4,25 +4,29 @@
 <a href=#4 id=4 data-nosnippet>4</a>//!
 <a href=#5 id=5 data-nosnippet>5</a>//! - `Fn() -&gt; Hosted::FactScan::Configuration::Struct`: delegates to
 <a href=#6 id=6 data-nosnippet>6</a>//!   `Hosted::FactScan::Configuration::Resolve::Fn` with the Rest default
-<a href=#7 id=7 data-nosnippet>7</a>//!   directory `&lt;LandRoot&gt;/Target/fact-cache` and `Cache::Version::Fn()`.
-<a href=#8 id=8 data-nosnippet>8</a>//! - `MUST` keep the Rest defaults: the gate is off unless `LAND_FACT_CACHE` is
-<a href=#9 id=9 data-nosnippet>9</a>//!   truthy, `LAND_FACT_CACHE_DIR` overrides the directory,
-<a href=#10 id=10 data-nosnippet>10</a>//!   `LAND_FACT_CACHE_MAX_BYTES` overrides the byte budget and
-<a href=#11 id=11 data-nosnippet>11</a>//!   `LAND_FACT_SCAN_THREADS` clamps the scan thread count to `1..=64`.
-<a href=#12 id=12 data-nosnippet>12</a>//!
-<a href=#13 id=13 data-nosnippet>13</a>//! ## Limits
-<a href=#14 id=14 data-nosnippet>14</a>//!
-<a href=#15 id=15 data-nosnippet>15</a>//! - Invalid numeric overrides fall back to the defaults.
-<a href=#16 id=16 data-nosnippet>16</a>//! - Reads the environment afresh; no value is cached process-wide.
-<a href=#17 id=17 data-nosnippet>17</a>
-<a href=#18 id=18 data-nosnippet>18</a>/// Resolve the cache configuration from the environment.
-<a href=#19 id=19 data-nosnippet>19</a></span><span class="kw">pub fn </span>Fn() -&gt; Hosted::FactScan::Configuration::Struct {
-<a href=#20 id=20 data-nosnippet>20</a>	<span class="kw">let </span>Fallback =
-<a href=#21 id=21 data-nosnippet>21</a>		<span class="kw">crate</span>::Fact::Manifest::Land_Root().join(<span class="string">"Target"</span>).join(<span class="string">"fact-cache"</span>);
-<a href=#22 id=22 data-nosnippet>22</a>
-<a href=#23 id=23 data-nosnippet>23</a>	Hosted::FactScan::Configuration::Resolve::Fn(
-<a href=#24 id=24 data-nosnippet>24</a>		<span class="kw-2">&amp;</span>Fallback,
-<a href=#25 id=25 data-nosnippet>25</a>		<span class="kw-2">&amp;</span><span class="kw">super</span>::<span class="kw">super</span>::Version::Fn(),
-<a href=#26 id=26 data-nosnippet>26</a>	)
-<a href=#27 id=27 data-nosnippet>27</a>}
+<a href=#7 id=7 data-nosnippet>7</a>//!   directory `&lt;Hosted::Cache::Shared::Root(LandRoot)&gt;/fact-cache` (the shared
+<a href=#8 id=8 data-nosnippet>8</a>//!   main-checkout `Target/build-reactor/fact-cache` holding the Store-owned
+<a href=#9 id=9 data-nosnippet>9</a>//!   `records.redb` cache database) and `Cache::Version::Fn()`.
+<a href=#10 id=10 data-nosnippet>10</a>//! - `MUST` keep the Rest defaults: the gate is on unless `LAND_FACT_CACHE`
+<a href=#11 id=11 data-nosnippet>11</a>//!   names a false value, `LAND_FACT_CACHE_DIR` overrides the directory,
+<a href=#12 id=12 data-nosnippet>12</a>//!   `LAND_FACT_CACHE_MAX_BYTES` overrides the byte budget,
+<a href=#13 id=13 data-nosnippet>13</a>//!   `LAND_FACT_SCAN_THREADS` clamps the scan thread count to `1..=64` and the
+<a href=#14 id=14 data-nosnippet>14</a>//!   commit batch bounds keep the Hosted defaults.
+<a href=#15 id=15 data-nosnippet>15</a>//!
+<a href=#16 id=16 data-nosnippet>16</a>//! ## Limits
+<a href=#17 id=17 data-nosnippet>17</a>//!
+<a href=#18 id=18 data-nosnippet>18</a>//! - Invalid numeric overrides fall back to the defaults.
+<a href=#19 id=19 data-nosnippet>19</a>//! - Reads the environment afresh; no value is cached process-wide.
+<a href=#20 id=20 data-nosnippet>20</a>
+<a href=#21 id=21 data-nosnippet>21</a>/// Resolve the cache configuration from the environment.
+<a href=#22 id=22 data-nosnippet>22</a></span><span class="kw">pub fn </span>Fn() -&gt; Hosted::FactScan::Configuration::Struct {
+<a href=#23 id=23 data-nosnippet>23</a>	<span class="kw">let </span>Fallback =
+<a href=#24 id=24 data-nosnippet>24</a>		Hosted::Cache::Shared::Root(<span class="kw-2">&amp;</span><span class="kw">crate</span>::Fact::Manifest::Land_Root())
+<a href=#25 id=25 data-nosnippet>25</a>			.join(<span class="string">"fact-cache"</span>);
+<a href=#26 id=26 data-nosnippet>26</a>
+<a href=#27 id=27 data-nosnippet>27</a>	Hosted::FactScan::Configuration::Resolve::Fn(
+<a href=#28 id=28 data-nosnippet>28</a>		<span class="kw-2">&amp;</span>Fallback,
+<a href=#29 id=29 data-nosnippet>29</a>		<span class="kw-2">&amp;</span><span class="kw">super</span>::<span class="kw">super</span>::Version::Fn(),
+<a href=#30 id=30 data-nosnippet>30</a>	)
+<a href=#31 id=31 data-nosnippet>31</a>}
 </code></pre></div></section></main></body></html>

@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["Data"],"fn":["Contribution","Into_Contribution","Into_Symbols","Symbols"],"type":["Struct"]};
+window.SIDEBAR_ITEMS = {"enum":["Data"],"fn":["Contribution","Into_Contribution","Into_Symbols","Symbols"],"mod":["Codec"],"type":["Struct"]};

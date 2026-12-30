@@ -52,23 +52,24 @@
 <a href=#52 id=52 data-nosnippet>52</a>//! - `MUST` swallow a fetch/parse error through `this.logService.error` so the
 <a href=#53 id=53 data-nosnippet>53</a>//!   scanner still resolves with the promises it has.
 <a href=#54 id=54 data-nosnippet>54</a>//! - Refuses a missing module or a skip by returning `Report::default()`
-<a href=#55 id=55 data-nosnippet>55</a>//!   (mechanism: `if let Ok(Text) = ...`).
-<a href=#56 id=56 data-nosnippet>56</a>//!
-<a href=#57 id=57 data-nosnippet>57</a>//! ## Limits
-<a href=#58 id=58 data-nosnippet>58</a>//!
-<a href=#59 id=59 data-nosnippet>59</a>//! - Owns two modules; other extension-scan paths (user extensions, gallery)
-<a href=#60 id=60 data-nosnippet>60</a>//!   are untouched.
-<a href=#61 id=61 data-nosnippet>61</a>//! - The manifest must be reachable at the workbench origin
-<a href=#62 id=62 data-nosnippet>62</a>//!   (`extensions.manifest.json`, placed by
-<a href=#63 id=63 data-nosnippet>63</a>//!   `Maintain::Build::Mountain::Tauri`).
-<a href=#64 id=64 data-nosnippet>64</a>
-<a href=#65 id=65 data-nosnippet>65</a></span><span class="kw">pub mod </span><span class="prelude-ty">Result</span>;
-<a href=#66 id=66 data-nosnippet>66</a>
-<a href=#67 id=67 data-nosnippet>67</a><span class="kw">pub mod </span>Constants;
-<a href=#68 id=68 data-nosnippet>68</a>
-<a href=#69 id=69 data-nosnippet>69</a><span class="kw">pub mod </span>Program;
-<a href=#70 id=70 data-nosnippet>70</a>
-<a href=#71 id=71 data-nosnippet>71</a><span class="attr">#[cfg(test)]
-<a href=#72 id=72 data-nosnippet>72</a>#[path = <span class="string">"Builtin/Tests/Tests.rs"</span>]
-<a href=#73 id=73 data-nosnippet>73</a></span><span class="kw">mod </span>Tests;
+<a href=#55 id=55 data-nosnippet>55</a>//!   (mechanism: `if let Ok(Text) = ...`); a failed write is recorded in
+<a href=#56 id=56 data-nosnippet>56</a>//!   `Report.Refused` instead of being swallowed.
+<a href=#57 id=57 data-nosnippet>57</a>//!
+<a href=#58 id=58 data-nosnippet>58</a>//! ## Limits
+<a href=#59 id=59 data-nosnippet>59</a>//!
+<a href=#60 id=60 data-nosnippet>60</a>//! - Owns two modules; other extension-scan paths (user extensions, gallery)
+<a href=#61 id=61 data-nosnippet>61</a>//!   are untouched.
+<a href=#62 id=62 data-nosnippet>62</a>//! - The manifest must be reachable at the workbench origin
+<a href=#63 id=63 data-nosnippet>63</a>//!   (`extensions.manifest.json`, placed by
+<a href=#64 id=64 data-nosnippet>64</a>//!   `Maintain::Build::Mountain::Tauri`).
+<a href=#65 id=65 data-nosnippet>65</a>
+<a href=#66 id=66 data-nosnippet>66</a></span><span class="kw">pub mod </span><span class="prelude-ty">Result</span>;
+<a href=#67 id=67 data-nosnippet>67</a>
+<a href=#68 id=68 data-nosnippet>68</a><span class="kw">pub mod </span>Constants;
+<a href=#69 id=69 data-nosnippet>69</a>
+<a href=#70 id=70 data-nosnippet>70</a><span class="kw">pub mod </span>Program;
+<a href=#71 id=71 data-nosnippet>71</a>
+<a href=#72 id=72 data-nosnippet>72</a><span class="attr">#[cfg(test)]
+<a href=#73 id=73 data-nosnippet>73</a>#[path = <span class="string">"Builtin/Tests/Tests.rs"</span>]
+<a href=#74 id=74 data-nosnippet>74</a></span><span class="kw">mod </span>Tests;
 </code></pre></div></section></main></body></html>

@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["Configured","Fn"]};
+window.SIDEBAR_ITEMS = {"fn":["Configured","Configured_With_Clock","Fn"]};

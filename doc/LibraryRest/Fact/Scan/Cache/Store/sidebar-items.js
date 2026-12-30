@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["Clear","Path","Prune","Read","Write"]};
+window.SIDEBAR_ITEMS = {"mod":["Clear","Compact","Open","Prune","Read","Write"],"type":["Session"]};

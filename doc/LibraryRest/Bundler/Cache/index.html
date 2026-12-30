@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Content-addressed skip cache for one Rolldown bundle."><title>LibraryRest::Bundler::Cache - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Cache</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../LibraryRest/index.html">Library<wbr>Rest</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Cache</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#bundlercache-content-addressed-skip-cache-for-rolldown-bundles" title="Bundler::Cache: content-addressed skip cache for Rolldown bundles">Bundler::Cache: content-addressed skip cache for Rolldown bundles</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Rest::<wbr>Bundler</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">LibraryRest</a>::<wbr><a href="../index.html">Bundler</a></div><h1>Module <span>Cache</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/LibraryRest/Bundler/Cache.rs.html#1-1044">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Content-addressed skip cache for one Rolldown bundle.</p>
+<h2 id="bundlercache-content-addressed-skip-cache-for-rolldown-bundles"><a class="doc-anchor" href="#bundlercache-content-addressed-skip-cache-for-rolldown-bundles">§</a>Bundler::Cache: content-addressed skip cache for Rolldown bundles</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Base_Identity(Options) -&gt; Option&lt;String&gt;</code>: SHA-256 over the bundle
+schema, the normalized entry paths and entry names, every bundler option
+and define, the raw output destination and the Rolldown identity. Computed
+before <code>Options</code> is consumed by <code>Bundler::new</code>; <code>None</code> when the Rolldown
+source tree cannot be read, so the bundle runs uncached instead of keying
+on a partial identity.</li>
+<li><code>Identity(Base, CWD, Out_Directory, File) -&gt; String</code>: mixes Rolldown’s
+normalized working directory, output directory and output file into the
+base identity. Any change to the entry list, entry names, options,
+defines, output layout, Rolldown sources/lockfile or Rest’s bundler
+sources changes the identity digest and therefore the manager slot.</li>
+<li><code>Session::Of(Identity, CWD, Out_Root) -&gt; Option&lt;Session&gt;</code>: resolves the
+shared Rest cache context (<code>Context::For_Target(CWD)</code>) and opens one
+bundle session; <code>None</code> when the cache gate is off.</li>
+<li><code>Session::Begin() -&gt; Decision</code>: reads the manager record for this identity
+and its content-addressed archive object. <code>Hit</code> when the archive decodes
+for this identity, every recorded source dependency still has its recorded
+SHA-256, and every recorded output file under <code>Out_Root</code> still has its
+recorded SHA-256. <code>Restore(Files)</code> when the identity and dependency
+closure match but an output is missing or altered and the archive
+verifies. <code>Rebuild(Reason)</code> otherwise, naming the first failing check.</li>
+<li><code>Session::Restore(Files) -&gt; Result&lt;(), String&gt;</code>: writes each verified
+output through <code>Hosted::File::WriteChangedBytes</code> (parent directories
+created, atomic sibling rename, unchanged files untouched).</li>
+<li><code>Session::Finish(Files, Dependencies)</code>: sorts and deduplicates the emitted
+outputs and the verified dependency closure, encodes the canonical archive
+(magic, identity, closure, output list, files) and stores it through
+<code>Build::Cache::Store_Bundle</code> (content-addressed object, manager record,
+shared collection). An unsafe relative output path skips recording.</li>
+<li><code>Dependencies(Bundler, CWD) -&gt; Vec&lt;(String, String)&gt;</code>: SHA-256 of every
+file Rolldown watched for the build (module sources, tsconfig files, <code>new URL()</code> assets) plus every <code>package.json</code> found on the ancestor chain of
+each watched file up to <code>CWD</code> (or the filesystem root), so resolver inputs
+that are not modules are verified too.</li>
+<li><code>Stats() -&gt; Stats</code> / <code>Report()</code>: process-local atomic counters for hits,
+restores and rebuild reasons (<code>Missing</code>, <code>Stale</code>, <code>Corrupt</code>,
+<code>Source_Changed</code>, <code>Archive_Corrupt</code>, <code>Archive_Invalid</code>, <code>Store_Failed</code>).
+<code>Report</code> prints one summary line when the cache gate is on; per-decision
+trace lines print when <code>LAND_REACTOR_REST_CACHE_TRACE=1</code>.</li>
+<li><code>MUST</code> never change the bytes Rolldown writes: a miss runs the existing
+<code>Bundler::write</code> path and records what it wrote; a hit or restore writes
+only bytes from a verified archive whose digests match the recorded
+outputs, through write-if-changed.</li>
+<li><code>MUST</code> never fail a build because cache I/O failed: unreadable, corrupt,
+stale or unwritable cache state degrades to a rebuild.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Identity covers the entry paths, not their bytes; entry bytes and every
+imported module are covered by the recorded dependency closure. The
+closure is sound for edits (changing a file requires changing a recorded
+file, which changes its digest), but a resolver input outside the recorded
+closure (for example a retargeted <code>node_modules</code> symlink whose old real
+path still exists) is not observed; the cache records only the inputs
+Rolldown reports and the adjacent <code>package.json</code> manifests.</li>
+<li>Only the shared Rest cache directory (<code>LAND_REACTOR_REST_CACHE</code> or
+<code>&lt;Hosted::Cache::Shared::Root&gt;/rest-build-cache</code>, the main checkout’s
+<code>Target/build-reactor/rest-build-cache</code> for linked worktrees) is used;
+records live in its <code>rest-bundle</code> namespace and archives in its <code>objects/</code>
+directory under the shared manager lock and collection limits.</li>
+<li>The cache is skipped when Rolldown would clean the output directory
+(<code>clean_dir</code>), when the cache gate is disabled, or when an emitted
+filename is not a safe relative path.</li>
+<li>Archive decoding rejects a wrong identity, non-canonical digests, unsafe
+or duplicate paths, a file set that differs from the recorded outputs, a
+file whose digest differs from the recorded output digest, or trailing
+bytes; every rejection rebuilds.</li>
+</ul>
+</div></details></section></div></main></body></html>

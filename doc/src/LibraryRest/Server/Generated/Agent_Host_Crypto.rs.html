@@ -86,7 +86,7 @@
 <a href=#86 id=86 data-nosnippet>86</a>		std::process::id()
 <a href=#87 id=87 data-nosnippet>87</a>	));
 <a href=#88 id=88 data-nosnippet>88</a>
-<a href=#89 id=89 data-nosnippet>89</a>	std::fs::write(<span class="kw-2">&amp;</span>Entry, <span class="kw-2">&amp;</span>Entry_Text).map_err(|Cause| {
+<a href=#89 id=89 data-nosnippet>89</a>	Hosted::File::WriteChanged::Fn(<span class="kw-2">&amp;</span>Entry, <span class="kw-2">&amp;</span>Entry_Text).map_err(|Cause| {
 <a href=#90 id=90 data-nosnippet>90</a>		<span class="macro">anyhow::anyhow!</span>(<span class="string">"agent host crypto entry {}: {Cause}"</span>, Entry.display())
 <a href=#91 id=91 data-nosnippet>91</a>	})<span class="question-mark">?</span>;
 <a href=#92 id=92 data-nosnippet>92</a>

@@ -15,11 +15,11 @@ not scanned (mechanism: <code>Partial::Struct</code> flag).</li>
 <li><code>MUST</code> merge per-file results in walk order, so record lists keep the
 order a sequential pass produced (mechanism: ordered <code>Vec</code> fold in
 <code>Merge::Fn</code>).</li>
-<li><code>Run::With::Configured</code> adds the opt-in per-file cache (<code>Cache</code>), the
-parallel per-file symbol pre-pass (<code>Symbols</code>) and typed scan counters
-(<code>Hosted::FactScan::Stats</code>) without changing the outcome tables: a
-missing, corrupt or stale record is a miss, and the cache directory is
-never the fact tree.</li>
+<li><code>Run::With::Configured</code> adds the per-file cache (<code>Cache</code>, on by default
+and disabled by a false <code>LAND_FACT_CACHE</code>), the parallel per-file symbol
+pre-pass (<code>Symbols</code>) and typed scan counters (<code>Hosted::FactScan::Stats</code>)
+without changing the outcome tables: a missing, corrupt or stale record is
+a miss, and the cache directory is never the fact tree.</li>
 </ul>
 <h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
 <ul>

@@ -16,11 +16,11 @@
 <a href=#16 id=16 data-nosnippet>16</a>//! - `MUST` merge per-file results in walk order, so record lists keep the
 <a href=#17 id=17 data-nosnippet>17</a>//!   order a sequential pass produced (mechanism: ordered `Vec` fold in
 <a href=#18 id=18 data-nosnippet>18</a>//!   `Merge::Fn`).
-<a href=#19 id=19 data-nosnippet>19</a>//! - `Run::With::Configured` adds the opt-in per-file cache (`Cache`), the
-<a href=#20 id=20 data-nosnippet>20</a>//!   parallel per-file symbol pre-pass (`Symbols`) and typed scan counters
-<a href=#21 id=21 data-nosnippet>21</a>//!   (`Hosted::FactScan::Stats`) without changing the outcome tables: a
-<a href=#22 id=22 data-nosnippet>22</a>//!   missing, corrupt or stale record is a miss, and the cache directory is
-<a href=#23 id=23 data-nosnippet>23</a>//!   never the fact tree.
+<a href=#19 id=19 data-nosnippet>19</a>//! - `Run::With::Configured` adds the per-file cache (`Cache`, on by default
+<a href=#20 id=20 data-nosnippet>20</a>//!   and disabled by a false `LAND_FACT_CACHE`), the parallel per-file symbol
+<a href=#21 id=21 data-nosnippet>21</a>//!   pre-pass (`Symbols`) and typed scan counters (`Hosted::FactScan::Stats`)
+<a href=#22 id=22 data-nosnippet>22</a>//!   without changing the outcome tables: a missing, corrupt or stale record is
+<a href=#23 id=23 data-nosnippet>23</a>//!   a miss, and the cache directory is never the fact tree.
 <a href=#24 id=24 data-nosnippet>24</a>//!
 <a href=#25 id=25 data-nosnippet>25</a>//! ## Limits
 <a href=#26 id=26 data-nosnippet>26</a>//!

@@ -12,9 +12,9 @@ its owner (<code>VSCode</code> under <code>Dependency/Microsoft/Dependency/Edito
 <code>Element/Rest/Configuration/Source</code> and for <code>Element/Rest/Cargo.toml</code> or
 <code>Element/Rest/Configuration/Build.rs</code>, <code>Rust</code> under <code>Element/Mountain</code>
 with the <code>Target</code>, <code>node_modules</code>, <code>Documentation</code>,
-<code>Configuration/Generated</code> (covering its <code>Water</code> and <code>Rest</code> trees) subtree
-ignored by slash-normalised path, else the workspace package whose turbo
-inputs contain it); <code>None</code> when nothing owns it.</li>
+<code>Configuration/Generated</code> (covering its <code>Surface</code> and <code>Rest</code> trees)
+subtree ignored by slash-normalised path, else the workspace package whose
+turbo inputs contain it); <code>None</code> when nothing owns it.</li>
 <li>When <code>TauriDev</code> is set to a true value, Mountain Rust paths classify as
 <code>None</code>: Tauri’s own dev watcher rebuilds and restarts the app, so Rest’s
 live loop must not hold the Cargo build lock or race that rebuild.</li>

@@ -12,7 +12,7 @@
 <a href=#12 id=12 data-nosnippet>12</a>
 <a href=#13 id=13 data-nosnippet>13</a>	<span class="kw">let </span>Comment = Sandbox_Comment();
 <a href=#14 id=14 data-nosnippet>14</a>
-<a href=#15 id=15 data-nosnippet>15</a>	<span class="kw">let </span>Compiled = <span class="kw">match </span>Compiled_For(Pattern) {
+<a href=#15 id=15 data-nosnippet>15</a>	<span class="kw">let </span>Compiled = <span class="kw">match </span>Hosted::Regex::Cache::Fn(Pattern) {
 <a href=#16 id=16 data-nosnippet>16</a>		<span class="prelude-val">Ok</span>(Each) =&gt; Each,
 <a href=#17 id=17 data-nosnippet>17</a>
 <a href=#18 id=18 data-nosnippet>18</a>		<span class="prelude-val">Err</span>(Cause) =&gt; {
@@ -62,35 +62,9 @@
 <a href=#62 id=62 data-nosnippet>62</a>	}
 <a href=#63 id=63 data-nosnippet>63</a>}
 <a href=#64 id=64 data-nosnippet>64</a>
-<a href=#65 id=65 data-nosnippet>65</a><span class="doccomment">/// Compile one sandbox pattern once per distinct pattern text.
-<a href=#66 id=66 data-nosnippet>66</a></span><span class="kw">fn </span>Compiled_For(Pattern:<span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;Regex, String&gt; {
-<a href=#67 id=67 data-nosnippet>67</a>	<span class="kw">static </span>CACHE:LazyLock&lt;Mutex&lt;HashMap&lt;String, <span class="prelude-ty">Result</span>&lt;Regex, String&gt;&gt;&gt;&gt; =
-<a href=#68 id=68 data-nosnippet>68</a>		LazyLock::new(|| Mutex::new(HashMap::new()));
-<a href=#69 id=69 data-nosnippet>69</a>
-<a href=#70 id=70 data-nosnippet>70</a>	<span class="kw">let </span><span class="kw-2">mut </span>Cache =
-<a href=#71 id=71 data-nosnippet>71</a>		CACHE.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
-<a href=#72 id=72 data-nosnippet>72</a>
-<a href=#73 id=73 data-nosnippet>73</a>	<span class="kw">if let </span><span class="prelude-val">Some</span>(Entry) = Cache.get(Pattern) {
-<a href=#74 id=74 data-nosnippet>74</a>		<span class="kw">return </span>Entry.clone();
-<a href=#75 id=75 data-nosnippet>75</a>	}
-<a href=#76 id=76 data-nosnippet>76</a>
-<a href=#77 id=77 data-nosnippet>77</a>	<span class="kw">let </span>Entry = Regex::new(Pattern).map_err(|Cause| Cause.to_string());
-<a href=#78 id=78 data-nosnippet>78</a>
-<a href=#79 id=79 data-nosnippet>79</a>	Cache.insert(Pattern.to_string(), Entry.clone());
-<a href=#80 id=80 data-nosnippet>80</a>
-<a href=#81 id=81 data-nosnippet>81</a>	Entry
-<a href=#82 id=82 data-nosnippet>82</a>}
-<a href=#83 id=83 data-nosnippet>83</a>
-<a href=#84 id=84 data-nosnippet>84</a><span class="kw">use </span>std::{
-<a href=#85 id=85 data-nosnippet>85</a>	collections::HashMap,
-<a href=#86 id=86 data-nosnippet>86</a>	sync::{LazyLock, Mutex},
-<a href=#87 id=87 data-nosnippet>87</a>};
-<a href=#88 id=88 data-nosnippet>88</a>
-<a href=#89 id=89 data-nosnippet>89</a><span class="kw">use </span>regex::Regex;
-<a href=#90 id=90 data-nosnippet>90</a>
-<a href=#91 id=91 data-nosnippet>91</a><span class="kw">use </span><span class="kw">crate</span>::Rewrite::Shapes::Webview::{
-<a href=#92 id=92 data-nosnippet>92</a>	Contract::Marker_Sandbox::Const <span class="kw">as </span>Marker_Sandbox,
-<a href=#93 id=93 data-nosnippet>93</a>	Patch::Sandbox_Replacement::Comment <span class="kw">as </span>Sandbox_Comment,
-<a href=#94 id=94 data-nosnippet>94</a>	ServiceWorker::Step::Enum <span class="kw">as </span>Step,
-<a href=#95 id=95 data-nosnippet>95</a>};
+<a href=#65 id=65 data-nosnippet>65</a><span class="kw">use </span><span class="kw">crate</span>::Rewrite::Shapes::Webview::{
+<a href=#66 id=66 data-nosnippet>66</a>	Contract::Marker_Sandbox::Const <span class="kw">as </span>Marker_Sandbox,
+<a href=#67 id=67 data-nosnippet>67</a>	Patch::Sandbox_Replacement::Comment <span class="kw">as </span>Sandbox_Comment,
+<a href=#68 id=68 data-nosnippet>68</a>	ServiceWorker::Step::Enum <span class="kw">as </span>Step,
+<a href=#69 id=69 data-nosnippet>69</a>};
 </code></pre></div></section></main></body></html>

@@ -2,7 +2,7 @@
 <a href=#2 id=2 data-nosnippet>2</a>//!
 <a href=#3 id=3 data-nosnippet>3</a>//! ## Contract
 <a href=#4 id=4 data-nosnippet>4</a>//!
-<a href=#5 id=5 data-nosnippet>5</a>//! - `Struct`: the counts, phase durations, start time, parallel flag and
+<a href=#5 id=5 data-nosnippet>5</a>//! - `Struct`: the counts, phase durations, wall duration, parallel flag and
 <a href=#6 id=6 data-nosnippet>6</a>//!   `Console`-only telemetry fields one build reports.
 <a href=#7 id=7 data-nosnippet>7</a>//! - `Fn(Each: &amp;Struct)`: prints total processed, successful, failed, elapsed,
 <a href=#8 id=8 data-nosnippet>8</a>//!   walk, compile, per-file sum, lock wait and wall times; under `Console` it
@@ -36,8 +36,8 @@
 <a href=#36 id=36 data-nosnippet>36</a>	<span class="doccomment">/// Time spent compiling.
 <a href=#37 id=37 data-nosnippet>37</a>	</span><span class="kw">pub </span>Compiled:std::time::Duration,
 <a href=#38 id=38 data-nosnippet>38</a>
-<a href=#39 id=39 data-nosnippet>39</a>	<span class="doccomment">/// When the run started.
-<a href=#40 id=40 data-nosnippet>40</a>	</span><span class="kw">pub </span>Started:std::time::Instant,
+<a href=#39 id=39 data-nosnippet>39</a>	<span class="doccomment">/// Total wall duration of the run on the compiler clock.
+<a href=#40 id=40 data-nosnippet>40</a>	</span><span class="kw">pub </span>Wall:std::time::Duration,
 <a href=#41 id=41 data-nosnippet>41</a>
 <a href=#42 id=42 data-nosnippet>42</a>	<span class="doccomment">/// Whether the run used the concurrent driver.
 <a href=#43 id=43 data-nosnippet>43</a>	</span><span class="kw">pub </span>Parallel:bool,

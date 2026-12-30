@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `Element\Rest\Configuration\Source\Rewrite\Pass\Static\Files.rs`."><title>Files.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../../src-files.js"></script><script defer src="../../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">LibraryRest\Rewrite\Pass\Static/</div>Files.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-2"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! # Rewrite::Pass::Static::Files
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `Element\Rest\Configuration\Source\Rewrite\Pass\Static\Files.rs`."><title>Files.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="LibraryRest" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../../src-files.js"></script><script defer src="../../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">LibraryRest\Rewrite\Pass\Static/</div>Files.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! # Rewrite::Pass::Static::Files
 <a href=#2 id=2 data-nosnippet>2</a>
 <a href=#3 id=3 data-nosnippet>3</a>/// Rewrite the compiled Node web client server so `/Static/*` requests reach
 <a href=#4 id=4 data-nosnippet>4</a>/// the Rest tree through the same resolver the bundled shell uses.
@@ -14,7 +14,7 @@
 <a href=#14 id=14 data-nosnippet>14</a>	};
 <a href=#15 id=15 data-nosnippet>15</a>
 <a href=#16 id=16 data-nosnippet>16</a>	<span class="kw">if </span>Text.contains(Marker) {
-<a href=#17 id=17 data-nosnippet>17</a>		<span class="kw">return </span>Report { Written:Vec::new(), Unchanged:<span class="number">1 </span>};
+<a href=#17 id=17 data-nosnippet>17</a>		<span class="kw">return </span>Report { Unchanged:<span class="number">1</span>, ..Report::default() };
 <a href=#18 id=18 data-nosnippet>18</a>	}
 <a href=#19 id=19 data-nosnippet>19</a>
 <a href=#20 id=20 data-nosnippet>20</a>	<span class="kw">let </span><span class="prelude-val">Some</span>(Handle) = Text.find(<span class="string">"handle(req, res, parsedUrl, pathname)"</span>)
@@ -25,7 +25,7 @@
 <a href=#25 id=25 data-nosnippet>25</a>			Path.display()
 <a href=#26 id=26 data-nosnippet>26</a>		);
 <a href=#27 id=27 data-nosnippet>27</a>
-<a href=#28 id=28 data-nosnippet>28</a>		<span class="kw">return </span>Report { Written:Vec::new(), Unchanged:<span class="number">1 </span>};
+<a href=#28 id=28 data-nosnippet>28</a>		<span class="kw">return </span>Report { Unchanged:<span class="number">1</span>, ..Report::default() };
 <a href=#29 id=29 data-nosnippet>29</a>	};
 <a href=#30 id=30 data-nosnippet>30</a>
 <a href=#31 id=31 data-nosnippet>31</a>	<span class="kw">let </span><span class="prelude-val">Some</span>(Try_Offset) = Text[Handle..].find(<span class="string">"try {"</span>) <span class="kw">else </span>{
@@ -35,7 +35,7 @@
 <a href=#35 id=35 data-nosnippet>35</a>			Path.display()
 <a href=#36 id=36 data-nosnippet>36</a>		);
 <a href=#37 id=37 data-nosnippet>37</a>
-<a href=#38 id=38 data-nosnippet>38</a>		<span class="kw">return </span>Report { Written:Vec::new(), Unchanged:<span class="number">1 </span>};
+<a href=#38 id=38 data-nosnippet>38</a>		<span class="kw">return </span>Report { Unchanged:<span class="number">1</span>, ..Report::default() };
 <a href=#39 id=39 data-nosnippet>39</a>	};
 <a href=#40 id=40 data-nosnippet>40</a>
 <a href=#41 id=41 data-nosnippet>41</a>	<span class="kw">let </span>Resolver = <span class="kw">crate</span>::Rewrite::Contract::Live_Compiled::Fn(
@@ -50,7 +50,7 @@
 <a href=#50 id=50 data-nosnippet>50</a>			 nothing was rewritten"
 <a href=#51 id=51 data-nosnippet>51</a>		</span>);
 <a href=#52 id=52 data-nosnippet>52</a>
-<a href=#53 id=53 data-nosnippet>53</a>		<span class="kw">return </span>Report { Written:Vec::new(), Unchanged:<span class="number">1 </span>};
+<a href=#53 id=53 data-nosnippet>53</a>		<span class="kw">return </span>Report { Unchanged:<span class="number">1</span>, ..Report::default() };
 <a href=#54 id=54 data-nosnippet>54</a>	}
 <a href=#55 id=55 data-nosnippet>55</a>
 <a href=#56 id=56 data-nosnippet>56</a>	<span class="kw">let </span>Insert_At = Handle + Try_Offset + <span class="string">"try {"</span>.len();
@@ -81,17 +81,26 @@
 <a href=#81 id=81 data-nosnippet>81</a>		Next.push(<span class="string">'\n'</span>);
 <a href=#82 id=82 data-nosnippet>82</a>	}
 <a href=#83 id=83 data-nosnippet>83</a>
-<a href=#84 id=84 data-nosnippet>84</a>	<span class="kw">if </span>std::fs::write(<span class="kw-2">&amp;</span>Path, Next).is_ok() {
-<a href=#85 id=85 data-nosnippet>85</a>		Report { Written:<span class="macro">vec!</span>[Path], Unchanged:<span class="number">0 </span>}
-<a href=#86 id=86 data-nosnippet>86</a>	} <span class="kw">else </span>{
-<a href=#87 id=87 data-nosnippet>87</a>		Report::default()
-<a href=#88 id=88 data-nosnippet>88</a>	}
-<a href=#89 id=89 data-nosnippet>89</a>}
+<a href=#84 id=84 data-nosnippet>84</a>	<span class="kw">match </span>Hosted::File::WriteChanged::Fn(<span class="kw-2">&amp;</span>Path, <span class="kw-2">&amp;</span>Next) {
+<a href=#85 id=85 data-nosnippet>85</a>		<span class="prelude-val">Ok</span>(<span class="bool-val">true</span>) =&gt; {
+<a href=#86 id=86 data-nosnippet>86</a>			Report { Written:<span class="macro">vec!</span>[Path], Unchanged:<span class="number">0</span>, Refused:Vec::new() }
+<a href=#87 id=87 data-nosnippet>87</a>		},
+<a href=#88 id=88 data-nosnippet>88</a>
+<a href=#89 id=89 data-nosnippet>89</a>		<span class="prelude-val">Ok</span>(<span class="bool-val">false</span>) =&gt; Report { Unchanged:<span class="number">1</span>, ..Report::default() },
 <a href=#90 id=90 data-nosnippet>90</a>
-<a href=#91 id=91 data-nosnippet>91</a><span class="kw">use </span>std::path::{Path, PathBuf};
-<a href=#92 id=92 data-nosnippet>92</a>
-<a href=#93 id=93 data-nosnippet>93</a><span class="kw">use </span><span class="kw">crate</span>::Rewrite::Pass::Static::{
-<a href=#94 id=94 data-nosnippet>94</a>	Marker::Const <span class="kw">as </span>Marker,
-<a href=#95 id=95 data-nosnippet>95</a>	Report::Struct <span class="kw">as </span>Report,
-<a href=#96 id=96 data-nosnippet>96</a>};
+<a href=#91 id=91 data-nosnippet>91</a>		<span class="prelude-val">Err</span>(Cause) =&gt; {
+<a href=#92 id=92 data-nosnippet>92</a>			Report {
+<a href=#93 id=93 data-nosnippet>93</a>				Refused:<span class="macro">vec!</span>[<span class="macro">format!</span>(<span class="string">"{}: {Cause}"</span>, Path.display())],
+<a href=#94 id=94 data-nosnippet>94</a>				..Report::default()
+<a href=#95 id=95 data-nosnippet>95</a>			}
+<a href=#96 id=96 data-nosnippet>96</a>		},
+<a href=#97 id=97 data-nosnippet>97</a>	}
+<a href=#98 id=98 data-nosnippet>98</a>}
+<a href=#99 id=99 data-nosnippet>99</a>
+<a href=#100 id=100 data-nosnippet>100</a><span class="kw">use </span>std::path::{Path, PathBuf};
+<a href=#101 id=101 data-nosnippet>101</a>
+<a href=#102 id=102 data-nosnippet>102</a><span class="kw">use </span><span class="kw">crate</span>::Rewrite::Pass::Static::{
+<a href=#103 id=103 data-nosnippet>103</a>	Marker::Const <span class="kw">as </span>Marker,
+<a href=#104 id=104 data-nosnippet>104</a>	Report::Struct <span class="kw">as </span>Report,
+<a href=#105 id=105 data-nosnippet>105</a>};
 </code></pre></div></section></main></body></html>

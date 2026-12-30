@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["Build","Match_Pattern","Options","Run"]};
+window.SIDEBAR_ITEMS = {"mod":["Build","Cache","Match_Pattern","Options","Run"]};

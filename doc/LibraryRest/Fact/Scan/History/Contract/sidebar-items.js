@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["Change","Receipt","Revision","TimelineRow"]};
+window.SIDEBAR_ITEMS = {"mod":["Change","Cursor","Receipt","Revision","TimelineRow"]};

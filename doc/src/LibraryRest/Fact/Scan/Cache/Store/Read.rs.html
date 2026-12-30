@@ -2,12 +2,12 @@
 <a href=#2 id=2 data-nosnippet>2</a>//!
 <a href=#3 id=3 data-nosnippet>3</a>//! ## Contract
 <a href=#4 id=4 data-nosnippet>4</a>//!
-<a href=#5 id=5 data-nosnippet>5</a>//! - `Fn(&lt;Config&gt;, &lt;Key&gt;) -&gt; Option&lt;Record::Struct&gt;`: delegates to
-<a href=#6 id=6 data-nosnippet>6</a>//!   `Hosted::FactScan::Store::Read::Fn`, reading `Path::Fn(Config, Key)` and
-<a href=#7 id=7 data-nosnippet>7</a>//!   decoding the shared envelope specialised to `Record::Data`; a missing,
-<a href=#8 id=8 data-nosnippet>8</a>//!   unreadable or undecodable record is `None`.
-<a href=#9 id=9 data-nosnippet>9</a>//! - `MUST` treat every external-data failure (missing file, I/O error,
-<a href=#10 id=10 data-nosnippet>10</a>//!   malformed JSON, foreign schema) as a miss, never as an error of the scan.
+<a href=#5 id=5 data-nosnippet>5</a>//! - `Fn(&lt;Session&gt;, &lt;Key&gt;) -&gt; Option&lt;Record::Struct&gt;`: reads the
+<a href=#6 id=6 data-nosnippet>6</a>//!   content-addressed key from the held typed redb cache session and decodes
+<a href=#7 id=7 data-nosnippet>7</a>//!   the shared envelope specialised to `Record::Data`; a missing, corrupt,
+<a href=#8 id=8 data-nosnippet>8</a>//!   foreign or undecodable record is `None`.
+<a href=#9 id=9 data-nosnippet>9</a>//! - `MUST` treat every external-data failure (missing key, corrupt bytes,
+<a href=#10 id=10 data-nosnippet>10</a>//!   foreign schema or key) as a miss, never as an error of the scan.
 <a href=#11 id=11 data-nosnippet>11</a>//!
 <a href=#12 id=12 data-nosnippet>12</a>//! ## Limits
 <a href=#13 id=13 data-nosnippet>13</a>//!
@@ -16,10 +16,30 @@
 <a href=#16 id=16 data-nosnippet>16</a>
 <a href=#17 id=17 data-nosnippet>17</a>/// Read and decode one cache record, or return `None` on any failure.
 <a href=#18 id=18 data-nosnippet>18</a></span><span class="kw">pub fn </span>Fn(
-<a href=#19 id=19 data-nosnippet>19</a>	Config:<span class="kw-2">&amp;</span>Hosted::FactScan::Configuration::Struct,
+<a href=#19 id=19 data-nosnippet>19</a>	Session:<span class="kw-2">&amp;</span><span class="kw">super</span>::Session,
 <a href=#20 id=20 data-nosnippet>20</a>
 <a href=#21 id=21 data-nosnippet>21</a>	Key:<span class="kw-2">&amp;</span>str,
 <a href=#22 id=22 data-nosnippet>22</a>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="kw">super</span>::<span class="kw">super</span>::Record::Struct&gt; {
-<a href=#23 id=23 data-nosnippet>23</a>	Hosted::FactScan::Store::Read::Fn::&lt;<span class="kw">super</span>::<span class="kw">super</span>::Record::Data&gt;(Config, Key)
-<a href=#24 id=24 data-nosnippet>24</a>}
+<a href=#23 id=23 data-nosnippet>23</a>	<span class="kw">let </span>Envelope = Session.Read(Key)<span class="question-mark">?</span>;
+<a href=#24 id=24 data-nosnippet>24</a>
+<a href=#25 id=25 data-nosnippet>25</a>	<span class="kw">let </span>Data = <span class="kw">super</span>::<span class="kw">super</span>::Record::Codec::Decode(<span class="kw-2">&amp;</span>Envelope.Payload)<span class="question-mark">?</span>;
+<a href=#26 id=26 data-nosnippet>26</a>
+<a href=#27 id=27 data-nosnippet>27</a>	<span class="prelude-val">Some</span>(Hosted::FactScan::Record::Struct {
+<a href=#28 id=28 data-nosnippet>28</a>		Schema:Envelope.Schema,
+<a href=#29 id=29 data-nosnippet>29</a>
+<a href=#30 id=30 data-nosnippet>30</a>		Key:Envelope.Key,
+<a href=#31 id=31 data-nosnippet>31</a>
+<a href=#32 id=32 data-nosnippet>32</a>		Version:Envelope.Version,
+<a href=#33 id=33 data-nosnippet>33</a>
+<a href=#34 id=34 data-nosnippet>34</a>		Relative:Envelope.Relative,
+<a href=#35 id=35 data-nosnippet>35</a>
+<a href=#36 id=36 data-nosnippet>36</a>		Content_SHA256:Envelope.Content_SHA256,
+<a href=#37 id=37 data-nosnippet>37</a>
+<a href=#38 id=38 data-nosnippet>38</a>		Kinds_SHA256:Envelope.Kinds_SHA256,
+<a href=#39 id=39 data-nosnippet>39</a>
+<a href=#40 id=40 data-nosnippet>40</a>		Enums_SHA256:Envelope.Enums_SHA256,
+<a href=#41 id=41 data-nosnippet>41</a>
+<a href=#42 id=42 data-nosnippet>42</a>		Data,
+<a href=#43 id=43 data-nosnippet>43</a>	})
+<a href=#44 id=44 data-nosnippet>44</a>}
 </code></pre></div></section></main></body></html>

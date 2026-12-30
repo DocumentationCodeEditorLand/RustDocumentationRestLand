@@ -12,22 +12,24 @@
 <a href=#12 id=12 data-nosnippet>12</a>//!   the pnpm link resolve the declaration beside the compiled module. Returns
 <a href=#13 id=13 data-nosnippet>13</a>//!   the number of `.d.ts` files written.
 <a href=#14 id=14 data-nosnippet>14</a>//! - `MUST` run `tsrs` in-process (mechanism: `tsrs_execute::execute::
-<a href=#15 id=15 data-nosnippet>15</a>//!   command_line`), the same compiler `Water::Typecheck` uses.
-<a href=#16 id=16 data-nosnippet>16</a>//! - Refuses a missing pinned `uri.ts`, a non-Success exit status, or an empty
-<a href=#17 id=17 data-nosnippet>17</a>//!   emission (mechanism: `Result`).
-<a href=#18 id=18 data-nosnippet>18</a>//!
-<a href=#19 id=19 data-nosnippet>19</a>//! ## Limits
+<a href=#15 id=15 data-nosnippet>15</a>//!   command_line`), the same vendored compiler the shared
+<a href=#16 id=16 data-nosnippet>16</a>//!   `Syntactic::TypeScript::Validate` session owns
+<a href=#17 id=17 data-nosnippet>17</a>//!   (`Substrate/Syntactic/Source/TypeScript/Validate/Support/Execute.rs`).
+<a href=#18 id=18 data-nosnippet>18</a>//! - Refuses a missing pinned `uri.ts`, a non-Success exit status, or an empty
+<a href=#19 id=19 data-nosnippet>19</a>//!   emission (mechanism: `Result`).
 <a href=#20 id=20 data-nosnippet>20</a>//!
-<a href=#21 id=21 data-nosnippet>21</a>//! - Emits only the `uri.ts` closure; the rest of `out` stays JS-only.
-<a href=#22 id=22 data-nosnippet>22</a>//! - The pinned source must exist at `&lt;Source&gt;/vs/base/common/uri.ts`.
-<a href=#23 id=23 data-nosnippet>23</a>
-<a href=#24 id=24 data-nosnippet>24</a>/// The pinned modules whose declarations consumers resolve beside the compiled
-<a href=#25 id=25 data-nosnippet>25</a>/// modules (each entry is repo-relative under `vs/`).
-<a href=#26 id=26 data-nosnippet>26</a></span><span class="kw">pub mod </span>Modules;
-<a href=#27 id=27 data-nosnippet>27</a>
-<a href=#28 id=28 data-nosnippet>28</a><span class="doccomment">/// Emit the declaration closure of the public modules into `Out/vs`.
-<a href=#29 id=29 data-nosnippet>29</a></span><span class="kw">pub mod </span>Fn;
-<a href=#30 id=30 data-nosnippet>30</a>
-<a href=#31 id=31 data-nosnippet>31</a><span class="doccomment">/// Count the `.d.ts` files below a directory.
-<a href=#32 id=32 data-nosnippet>32</a></span><span class="kw">pub mod </span>Count_Dts;
+<a href=#21 id=21 data-nosnippet>21</a>//! ## Limits
+<a href=#22 id=22 data-nosnippet>22</a>//!
+<a href=#23 id=23 data-nosnippet>23</a>//! - Emits only the `uri.ts` closure; the rest of `out` stays JS-only.
+<a href=#24 id=24 data-nosnippet>24</a>//! - The pinned source must exist at `&lt;Source&gt;/vs/base/common/uri.ts`.
+<a href=#25 id=25 data-nosnippet>25</a>
+<a href=#26 id=26 data-nosnippet>26</a>/// The pinned modules whose declarations consumers resolve beside the compiled
+<a href=#27 id=27 data-nosnippet>27</a>/// modules (each entry is repo-relative under `vs/`).
+<a href=#28 id=28 data-nosnippet>28</a></span><span class="kw">pub mod </span>Modules;
+<a href=#29 id=29 data-nosnippet>29</a>
+<a href=#30 id=30 data-nosnippet>30</a><span class="doccomment">/// Emit the declaration closure of the public modules into `Out/vs`.
+<a href=#31 id=31 data-nosnippet>31</a></span><span class="kw">pub mod </span>Fn;
+<a href=#32 id=32 data-nosnippet>32</a>
+<a href=#33 id=33 data-nosnippet>33</a><span class="doccomment">/// Count the `.d.ts` files below a directory.
+<a href=#34 id=34 data-nosnippet>34</a></span><span class="kw">pub mod </span>Count_Dts;
 </code></pre></div></section></main></body></html>

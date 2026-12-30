@@ -3,22 +3,27 @@
 <a href=#3 id=3 data-nosnippet>3</a>//! ## Contract
 <a href=#4 id=4 data-nosnippet>4</a>//!
 <a href=#5 id=5 data-nosnippet>5</a>//! - `Hosted::FactScan::Configuration::Struct` is the shared configuration
-<a href=#6 id=6 data-nosnippet>6</a>//!   type: whether the cache is enabled, its `Directory`, its byte budget (`0`
-<a href=#7 id=7 data-nosnippet>7</a>//!   disables pruning), the collector version every key carries, and the scan
-<a href=#8 id=8 data-nosnippet>8</a>//!   thread count (`0` = the process-wide rayon pool).
-<a href=#9 id=9 data-nosnippet>9</a>//! - `From_Env::Fn()`: resolves the gate and every override from the
-<a href=#10 id=10 data-nosnippet>10</a>//!   environment with safe defaults: off, `&lt;configured target&gt;/fact-cache`, 512
-<a href=#11 id=11 data-nosnippet>11</a>//!   MiB, the collector version and the global rayon pool.
-<a href=#12 id=12 data-nosnippet>12</a>//! - `MUST` keep the cache outside the committed tree: the default directory is
-<a href=#13 id=13 data-nosnippet>13</a>//!   `&lt;LandRoot&gt;/Target/fact-cache` (or `$CARGO_TARGET_DIR/fact-cache`), both
-<a href=#14 id=14 data-nosnippet>14</a>//!   ignored build output.
-<a href=#15 id=15 data-nosnippet>15</a>//!
-<a href=#16 id=16 data-nosnippet>16</a>//! ## Limits
-<a href=#17 id=17 data-nosnippet>17</a>//!
-<a href=#18 id=18 data-nosnippet>18</a>//! - Reads the process environment on every call; nothing is cached
-<a href=#19 id=19 data-nosnippet>19</a>//!   process-wide, so tests and embedders pass an explicit `Struct`.
-<a href=#20 id=20 data-nosnippet>20</a>//! - An invalid numeric override falls back to the default rather than refusing
-<a href=#21 id=21 data-nosnippet>21</a>//!   the scan.
-<a href=#22 id=22 data-nosnippet>22</a>
-<a href=#23 id=23 data-nosnippet>23</a></span><span class="kw">pub mod </span>From_Env;
+<a href=#6 id=6 data-nosnippet>6</a>//!   type: whether the cache is enabled, its `Directory` (holding the
+<a href=#7 id=7 data-nosnippet>7</a>//!   Store-owned `records.redb` cache database), its byte budget (`0` disables
+<a href=#8 id=8 data-nosnippet>8</a>//!   pruning), the collector version every key carries, the scan thread count
+<a href=#9 id=9 data-nosnippet>9</a>//!   (`0` = the process-wide rayon pool), and the bounded commit batch bounds
+<a href=#10 id=10 data-nosnippet>10</a>//!   (`Batch_Records`/`Batch_Bytes`, portable Hosted defaults).
+<a href=#11 id=11 data-nosnippet>11</a>//! - `From_Env::Fn()`: resolves the gate and every override from the
+<a href=#12 id=12 data-nosnippet>12</a>//!   environment with safe defaults: on (the typed environment accessor's
+<a href=#13 id=13 data-nosnippet>13</a>//!   default; an explicit false value disables),
+<a href=#14 id=14 data-nosnippet>14</a>//!   `&lt;Hosted::Cache::Shared::Root&gt;/fact-cache`, 512 MiB, the collector version
+<a href=#15 id=15 data-nosnippet>15</a>//!   and the global rayon pool.
+<a href=#16 id=16 data-nosnippet>16</a>//! - `MUST` keep the cache outside the committed tree: the default directory is
+<a href=#17 id=17 data-nosnippet>17</a>//!   `&lt;main-workspace&gt;/Target/build-reactor/fact-cache` shared by every
+<a href=#18 id=18 data-nosnippet>18</a>//!   worktree and agent of the checkout (or `$CARGO_TARGET_DIR/fact-cache`),
+<a href=#19 id=19 data-nosnippet>19</a>//!   both ignored build output.
+<a href=#20 id=20 data-nosnippet>20</a>//!
+<a href=#21 id=21 data-nosnippet>21</a>//! ## Limits
+<a href=#22 id=22 data-nosnippet>22</a>//!
+<a href=#23 id=23 data-nosnippet>23</a>//! - Reads the process environment on every call; nothing is cached
+<a href=#24 id=24 data-nosnippet>24</a>//!   process-wide, so tests and embedders pass an explicit `Struct`.
+<a href=#25 id=25 data-nosnippet>25</a>//! - An invalid numeric override falls back to the default rather than refusing
+<a href=#26 id=26 data-nosnippet>26</a>//!   the scan.
+<a href=#27 id=27 data-nosnippet>27</a>
+<a href=#28 id=28 data-nosnippet>28</a></span><span class="kw">pub mod </span>From_Env;
 </code></pre></div></section></main></body></html>

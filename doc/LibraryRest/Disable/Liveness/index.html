@@ -29,9 +29,9 @@ witness and store <code>Disable</code> rows stay the default selection source.</
 A <code>High</code> candidate can still be reachable from the sessions window, the
 extension host, the standalone editor or the browser/electron boot
 entries. The compiled-tree importer guard is the authority that keeps such
-modules; in the current tree every one of the 120 <code>High</code> candidates has an
-importer, so the opt-in pass blanks none until the graph walks every
-shipped entry.</li>
+modules: the opt-in pass blanks only a candidate with no compiled importer
+and no textual reference in the compiled tree, never one whose graph walk
+missed a shipped entry.</li>
 <li>The guard walks compiled <code>.js</code> with OXC through the shared
 <code>Syntactic::TypeScript::Rewrite::Import_Specifier::Fn</code> for relative static
 <code>import</code>/<code>export ... from</code>, literal dynamic <code>import("...")</code> and literal
@@ -40,7 +40,7 @@ basename for rows no compiled import reaches. A module loaded only through
 a computed specifier with no textual trace would not be seen.</li>
 <li><code>Disable::Fn</code> replaces the module body with <code>Disable::Body</code>; this pass
 never deletes files.</li>
-<li>The guard scans the whole compiled tree once per build only when enabled
-(about 100 MB / 7,750 files in the current tree).</li>
+<li>The guard scans the whole compiled tree once per build only when enabled;
+the scan cost scales with the compiled <code>.js</code> file count of that tree.</li>
 </ul>
 </div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Table/index.html" title="mod LibraryRest::Disable::Liveness::Table">Table</a></dt><dd>ContributionLiveness: generated contribution liveness table for Rest’s build-time DCE</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Candidate.html" title="struct LibraryRest::Disable::Liveness::Candidate">Candidate</a></dt><dd>One table row handed to the compiled-tree guard.</dd><dt><a class="struct" href="struct.Verdict.html" title="struct LibraryRest::Disable::Liveness::Verdict">Verdict</a></dt><dd>What the guard decided for one table row.</dd></dl><h2 id="constants" class="section-header">Constants<a href="#constants" class="anchor">§</a></h2><dl class="item-table"><dt><a class="constant" href="constant.Environment.html" title="constant LibraryRest::Disable::Liveness::Environment">Environment</a></dt><dd>The environment variable that opts a build into liveness-driven DCE.</dd></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.Enabled.html" title="fn LibraryRest::Disable::Liveness::Enabled">Enabled</a></dt><dd>Whether the opt-in liveness-driven DCE pass is enabled for this build.</dd><dt><a class="fn" href="fn.Fn.html" title="fn LibraryRest::Disable::Liveness::Fn">Fn</a></dt><dd>The opt-in build-time liveness selections for one compiled tree.</dd><dt><a class="fn" href="fn.Guard.html" title="fn LibraryRest::Disable::Liveness::Guard">Guard</a></dt><dd>Evaluate the table rows against the compiled tree <code>Out</code>.</dd></dl></section></div></main></body></html>

@@ -33,7 +33,7 @@
 <a href=#33 id=33 data-nosnippet>33</a>	}
 <a href=#34 id=34 data-nosnippet>34</a>
 <a href=#35 id=35 data-nosnippet>35</a>	<span class="comment">// The variant this build produced; empty means "any" to a consumer.
-<a href=#36 id=36 data-nosnippet>36</a>	</span><span class="kw">let </span>Variant = <span class="macro">R!</span>(std::env::var(<span class="string">"Product"</span>) |&gt; Default);
+<a href=#36 id=36 data-nosnippet>36</a>	</span><span class="kw">let </span>Variant = <span class="macro">R!</span>(Hosted::Environment::Read::String(<span class="string">"Product"</span>) |&gt; Default);
 <a href=#37 id=37 data-nosnippet>37</a>
 <a href=#38 id=38 data-nosnippet>38</a>	<span class="comment">// The address the build actually wrote to, from the layout that wrote it.
 <a href=#39 id=39 data-nosnippet>39</a>	// A repo-relative guess resolved against this process's working directory

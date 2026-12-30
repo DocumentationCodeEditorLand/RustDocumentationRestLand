@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["Fn","Glob_Pattern","Machine","Workers"]};
+window.SIDEBAR_ITEMS = {"mod":["Fn","Glob_Pattern","Workers"]};

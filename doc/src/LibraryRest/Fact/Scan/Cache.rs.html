@@ -10,47 +10,60 @@
 <a href=#10 id=10 data-nosnippet>10</a>//!   the Rest package version and the running executable's size and
 <a href=#11 id=11 data-nosnippet>11</a>//!   modification time, so a rebuilt binary or a bump invalidates every old
 <a href=#12 id=12 data-nosnippet>12</a>//!   record without deleting it (the bounded prune reclaims the space).
-<a href=#13 id=13 data-nosnippet>13</a>//! - `Config::From_Env`: reads `LAND_FACT_CACHE` (off by default; `1`, `true`,
-<a href=#14 id=14 data-nosnippet>14</a>//!   `on`, `yes` or `enabled` enables), `LAND_FACT_CACHE_DIR`,
+<a href=#13 id=13 data-nosnippet>13</a>//! - `Config::From_Env`: reads `LAND_FACT_CACHE` (on by default; `0`, `false`,
+<a href=#14 id=14 data-nosnippet>14</a>//!   `off`, `no` or `disabled` disables), `LAND_FACT_CACHE_DIR`,
 <a href=#15 id=15 data-nosnippet>15</a>//!   `LAND_FACT_CACHE_MAX_BYTES` and `LAND_FACT_SCAN_THREADS`.
 <a href=#16 id=16 data-nosnippet>16</a>//! - Records are advisory: a missing, corrupt or stale record is a miss; the
 <a href=#17 id=17 data-nosnippet>17</a>//!   cache never fails the scan and never writes the committed fact tree.
 <a href=#18 id=18 data-nosnippet>18</a>//! - Every record is keyed by the file's content SHA-256, its walk-relative
 <a href=#19 id=19 data-nosnippet>19</a>//!   path, the collector version, and (for a contribution) the digest of the
 <a href=#20 id=20 data-nosnippet>20</a>//!   declared fact kinds and of the merged cross-file enum/const table. Records
-<a href=#21 id=21 data-nosnippet>21</a>//!   are immutable once written and appear only through a unique temporary
-<a href=#22 id=22 data-nosnippet>22</a>//!   sibling and a rename.
-<a href=#23 id=23 data-nosnippet>23</a>//! - The cache lives under the configured target (`Target/fact-cache`), never
-<a href=#24 id=24 data-nosnippet>24</a>//!   in the committed tree, and is bounded by `LAND_FACT_CACHE_MAX_BYTES` (512
-<a href=#25 id=25 data-nosnippet>25</a>//!   MiB default) with oldest-first pruning.
-<a href=#26 id=26 data-nosnippet>26</a>//!
-<a href=#27 id=27 data-nosnippet>27</a>//! ## Limits
-<a href=#28 id=28 data-nosnippet>28</a>//!
-<a href=#29 id=29 data-nosnippet>29</a>//! - Opt-in: with `LAND_FACT_CACHE` unset the scan reads and writes no cache
-<a href=#30 id=30 data-nosnippet>30</a>//!   and produces the uncached outcome (the symbol pre-pass still runs in
-<a href=#31 id=31 data-nosnippet>31</a>//!   parallel and merges in walk order, which is byte-identical).
-<a href=#32 id=32 data-nosnippet>32</a>//! - Record reads and writes are lock-free: records are content-addressed and
-<a href=#33 id=33 data-nosnippet>33</a>//!   written atomically, so concurrent writers store identical bytes; a prune
-<a href=#34 id=34 data-nosnippet>34</a>//!   may race a reader and only turns that read into a miss. The shared
-<a href=#35 id=35 data-nosnippet>35</a>//!   primitive's prune and clear take the cross-process cache lock.
-<a href=#36 id=36 data-nosnippet>36</a>//! - The key trusts `Collector_Version`; a collector change without a bump is
-<a href=#37 id=37 data-nosnippet>37</a>//!   not detected.
-<a href=#38 id=38 data-nosnippet>38</a>//! - A record is a JSON document (serde_json), not a compressed format.
-<a href=#39 id=39 data-nosnippet>39</a>
-<a href=#40 id=40 data-nosnippet>40</a></span><span class="kw">pub mod </span>Config;
-<a href=#41 id=41 data-nosnippet>41</a>
-<a href=#42 id=42 data-nosnippet>42</a><span class="kw">pub mod </span>Key;
-<a href=#43 id=43 data-nosnippet>43</a>
-<a href=#44 id=44 data-nosnippet>44</a><span class="kw">pub mod </span>Record;
-<a href=#45 id=45 data-nosnippet>45</a>
-<a href=#46 id=46 data-nosnippet>46</a><span class="kw">pub mod </span>Store;
-<a href=#47 id=47 data-nosnippet>47</a>
-<a href=#48 id=48 data-nosnippet>48</a><span class="kw">pub mod </span>Version;
-<a href=#49 id=49 data-nosnippet>49</a>
-<a href=#50 id=50 data-nosnippet>50</a><span class="doccomment">/// Record schema tag, owned by `Hosted::FactScan`.
-<a href=#51 id=51 data-nosnippet>51</a></span><span class="kw">pub const </span>Schema:<span class="kw-2">&amp;</span>str = Hosted::FactScan::Schema;
+<a href=#21 id=21 data-nosnippet>21</a>//!   are stored as typed binary envelopes in the Store-owned redb cache
+<a href=#22 id=22 data-nosnippet>22</a>//!   database (`Store::Cache::FactScan`) and are immutable once written.
+<a href=#23 id=23 data-nosnippet>23</a>//! - The cache database lives in the shared cache base
+<a href=#24 id=24 data-nosnippet>24</a>//!   (`Target/build-reactor/fact-cache/records.redb` of the main workspace),
+<a href=#25 id=25 data-nosnippet>25</a>//!   never in the committed tree, and is bounded by `LAND_FACT_CACHE_MAX_BYTES`
+<a href=#26 id=26 data-nosnippet>26</a>//!   (512 MiB default) with oldest-first pruning. It is advisory and separate
+<a href=#27 id=27 data-nosnippet>27</a>//!   from the durable `Knowledge.redb` store, so pruning or clearing it never
+<a href=#28 id=28 data-nosnippet>28</a>//!   touches committed facts.
+<a href=#29 id=29 data-nosnippet>29</a>//! - Pruning and clearing reclaim freed database pages: after the scan session
+<a href=#30 id=30 data-nosnippet>30</a>//!   is dropped the cache database is compacted through the shared Store
+<a href=#31 id=31 data-nosnippet>31</a>//!   compaction owner whenever records were removed or the file exceeds the
+<a href=#32 id=32 data-nosnippet>32</a>//!   record-byte budget, so the on-disk file shrinks with the retained rows.
+<a href=#33 id=33 data-nosnippet>33</a>//!
+<a href=#34 id=34 data-nosnippet>34</a>//! ## Limits
+<a href=#35 id=35 data-nosnippet>35</a>//!
+<a href=#36 id=36 data-nosnippet>36</a>//! - Enabled by default: a cold scan parses and collects every file and stores
+<a href=#37 id=37 data-nosnippet>37</a>//!   one record per file contribution and symbol pre-pass result; a warm scan
+<a href=#38 id=38 data-nosnippet>38</a>//!   reuses every unchanged record and parses only changed files. With
+<a href=#39 id=39 data-nosnippet>39</a>//!   `LAND_FACT_CACHE` naming a false value the scan reads and writes no cache
+<a href=#40 id=40 data-nosnippet>40</a>//!   and produces the uncached outcome (the symbol pre-pass still runs in
+<a href=#41 id=41 data-nosnippet>41</a>//!   parallel and merges in walk order, which is byte-identical).
+<a href=#42 id=42 data-nosnippet>42</a>//! - One held `Store::Cache::FactScan::Session` is the single writer of a scan:
+<a href=#43 id=43 data-nosnippet>43</a>//!   parallel workers share it, writes buffer in a bounded batch and commit
+<a href=#44 id=44 data-nosnippet>44</a>//!   together in one redb write transaction, and redb allows concurrent read
+<a href=#45 id=45 data-nosnippet>45</a>//!   transactions; a prune may race a reader and only turns that read into a
+<a href=#46 id=46 data-nosnippet>46</a>//!   miss. A concurrent scan whose writer open is refused falls back to a
+<a href=#47 id=47 data-nosnippet>47</a>//!   read-only advisory session over the same database: warm records are still
+<a href=#48 id=48 data-nosnippet>48</a>//!   reused, writes and prune are skipped, and the fallback is counted once.
+<a href=#49 id=49 data-nosnippet>49</a>//! - The key trusts `Collector_Version`; a collector change without a bump is
+<a href=#50 id=50 data-nosnippet>50</a>//!   not detected.
+<a href=#51 id=51 data-nosnippet>51</a>//! - A record is a typed binary envelope (compact binary payload), not JSON.
 <a href=#52 id=52 data-nosnippet>52</a>
-<a href=#53 id=53 data-nosnippet>53</a><span class="doccomment">/// Version of the per-file extraction the records hold; bump on any change to
-<a href=#54 id=54 data-nosnippet>54</a>/// `Collect`, `Symbols` or the collectors' outputs.
-<a href=#55 id=55 data-nosnippet>55</a></span><span class="kw">pub const </span>Collector_Version:<span class="kw-2">&amp;</span>str = <span class="string">"2"</span>;
+<a href=#53 id=53 data-nosnippet>53</a></span><span class="kw">pub mod </span>Config;
+<a href=#54 id=54 data-nosnippet>54</a>
+<a href=#55 id=55 data-nosnippet>55</a><span class="kw">pub mod </span>Key;
+<a href=#56 id=56 data-nosnippet>56</a>
+<a href=#57 id=57 data-nosnippet>57</a><span class="kw">pub mod </span>Record;
+<a href=#58 id=58 data-nosnippet>58</a>
+<a href=#59 id=59 data-nosnippet>59</a><span class="kw">pub mod </span>Store;
+<a href=#60 id=60 data-nosnippet>60</a>
+<a href=#61 id=61 data-nosnippet>61</a><span class="kw">pub mod </span>Version;
+<a href=#62 id=62 data-nosnippet>62</a>
+<a href=#63 id=63 data-nosnippet>63</a><span class="doccomment">/// Record schema tag, owned by `Hosted::FactScan`.
+<a href=#64 id=64 data-nosnippet>64</a></span><span class="kw">pub const </span>Schema:<span class="kw-2">&amp;</span>str = Hosted::FactScan::Schema;
+<a href=#65 id=65 data-nosnippet>65</a>
+<a href=#66 id=66 data-nosnippet>66</a><span class="doccomment">/// Version of the per-file extraction the records hold; bump on any change to
+<a href=#67 id=67 data-nosnippet>67</a>/// `Collect`, `Symbols` or the collectors' outputs.
+<a href=#68 id=68 data-nosnippet>68</a></span><span class="kw">pub const </span>Collector_Version:<span class="kw-2">&amp;</span>str = <span class="string">"2"</span>;
 </code></pre></div></section></main></body></html>

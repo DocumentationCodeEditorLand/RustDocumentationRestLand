@@ -267,39 +267,45 @@
 <a href=#267 id=267 data-nosnippet>267</a>
 <a href=#268 id=268 data-nosnippet>268</a>	<span class="kw">let </span><span class="kw-2">mut </span>Digests = serde_json::Map::new();
 <a href=#269 id=269 data-nosnippet>269</a>
-<a href=#270 id=270 data-nosnippet>270</a>	<span class="kw">for </span>Family <span class="kw">in </span>[
-<a href=#271 id=271 data-nosnippet>271</a>		<span class="string">"Service"</span>,
-<a href=#272 id=272 data-nosnippet>272</a>		<span class="string">"Consumer"</span>,
-<a href=#273 id=273 data-nosnippet>273</a>		<span class="string">"Channel"</span>,
-<a href=#274 id=274 data-nosnippet>274</a>		<span class="string">"Schema"</span>,
-<a href=#275 id=275 data-nosnippet>275</a>		<span class="string">"Proxy"</span>,
-<a href=#276 id=276 data-nosnippet>276</a>		<span class="string">"Condition"</span>,
-<a href=#277 id=277 data-nosnippet>277</a>		<span class="string">"Command"</span>,
-<a href=#278 id=278 data-nosnippet>278</a>		<span class="string">"Keybinding"</span>,
-<a href=#279 id=279 data-nosnippet>279</a>		<span class="string">"ExtensionPoint"</span>,
-<a href=#280 id=280 data-nosnippet>280</a>		<span class="string">"Menu"</span>,
-<a href=#281 id=281 data-nosnippet>281</a>		<span class="string">"StateFamily"</span>,
-<a href=#282 id=282 data-nosnippet>282</a>		<span class="string">"Event"</span>,
-<a href=#283 id=283 data-nosnippet>283</a>		<span class="string">"Surface"</span>,
-<a href=#284 id=284 data-nosnippet>284</a>		<span class="string">"Mined"</span>,
-<a href=#285 id=285 data-nosnippet>285</a>	] {
-<a href=#286 id=286 data-nosnippet>286</a>		<span class="kw">let </span>Digest = Store::Foundation::Family::Table_Digest::Fn(Path, Family)
-<a href=#287 id=287 data-nosnippet>287</a>			.map_err(|Why| <span class="macro">format!</span>(<span class="string">"store digest {Family}: {Why}"</span>))<span class="question-mark">?</span>;
-<a href=#288 id=288 data-nosnippet>288</a>
-<a href=#289 id=289 data-nosnippet>289</a>		Digests.insert(Family.to_string(), serde_json::Value::String(Digest));
-<a href=#290 id=290 data-nosnippet>290</a>	}
-<a href=#291 id=291 data-nosnippet>291</a>
-<a href=#292 id=292 data-nosnippet>292</a>	<span class="kw">let </span>Count = Digests.len();
-<a href=#293 id=293 data-nosnippet>293</a>
-<a href=#294 id=294 data-nosnippet>294</a>	Store::Foundation::Family::Write_Metadata::Fn(
-<a href=#295 id=295 data-nosnippet>295</a>		Path,
-<a href=#296 id=296 data-nosnippet>296</a>		<span class="string">"Metadata/Rest.Fact/StoreTables"</span>,
-<a href=#297 id=297 data-nosnippet>297</a>		<span class="kw-2">&amp;</span>serde_json::Value::Object(Digests),
-<a href=#298 id=298 data-nosnippet>298</a>	)
-<a href=#299 id=299 data-nosnippet>299</a>	.map_err(|Why| <span class="macro">format!</span>(<span class="string">"store digest metadata: {Why}"</span>))<span class="question-mark">?</span>;
-<a href=#300 id=300 data-nosnippet>300</a>
-<a href=#301 id=301 data-nosnippet>301</a>	<span class="prelude-val">Ok</span>(Count)
-<a href=#302 id=302 data-nosnippet>302</a>}
-<a href=#303 id=303 data-nosnippet>303</a>
-<a href=#304 id=304 data-nosnippet>304</a><span class="kw">use </span><span class="kw">crate</span>::CLI::Run::Service::Record;
+<a href=#270 id=270 data-nosnippet>270</a>	<span class="kw">let </span>Store_Snapshot = Store::Foundation::Family::Snapshot::Fn(Path)
+<a href=#271 id=271 data-nosnippet>271</a>		.map_err(|Why| <span class="macro">format!</span>(<span class="string">"store snapshot: {Why}"</span>))<span class="question-mark">?</span>;
+<a href=#272 id=272 data-nosnippet>272</a>
+<a href=#273 id=273 data-nosnippet>273</a>	<span class="kw">for </span>Family <span class="kw">in </span>[
+<a href=#274 id=274 data-nosnippet>274</a>		<span class="string">"Service"</span>,
+<a href=#275 id=275 data-nosnippet>275</a>		<span class="string">"Consumer"</span>,
+<a href=#276 id=276 data-nosnippet>276</a>		<span class="string">"Channel"</span>,
+<a href=#277 id=277 data-nosnippet>277</a>		<span class="string">"Schema"</span>,
+<a href=#278 id=278 data-nosnippet>278</a>		<span class="string">"Proxy"</span>,
+<a href=#279 id=279 data-nosnippet>279</a>		<span class="string">"Condition"</span>,
+<a href=#280 id=280 data-nosnippet>280</a>		<span class="string">"Command"</span>,
+<a href=#281 id=281 data-nosnippet>281</a>		<span class="string">"Keybinding"</span>,
+<a href=#282 id=282 data-nosnippet>282</a>		<span class="string">"ExtensionPoint"</span>,
+<a href=#283 id=283 data-nosnippet>283</a>		<span class="string">"Menu"</span>,
+<a href=#284 id=284 data-nosnippet>284</a>		<span class="string">"StateFamily"</span>,
+<a href=#285 id=285 data-nosnippet>285</a>		<span class="string">"Event"</span>,
+<a href=#286 id=286 data-nosnippet>286</a>		<span class="string">"Surface"</span>,
+<a href=#287 id=287 data-nosnippet>287</a>		<span class="string">"Mined"</span>,
+<a href=#288 id=288 data-nosnippet>288</a>	] {
+<a href=#289 id=289 data-nosnippet>289</a>		<span class="kw">let </span>Digest = Store_Snapshot
+<a href=#290 id=290 data-nosnippet>290</a>			.Digest(Family)
+<a href=#291 id=291 data-nosnippet>291</a>			.map_err(|Why| <span class="macro">format!</span>(<span class="string">"store digest {Family}: {Why}"</span>))<span class="question-mark">?</span>;
+<a href=#292 id=292 data-nosnippet>292</a>
+<a href=#293 id=293 data-nosnippet>293</a>		Digests.insert(Family.to_string(), serde_json::Value::String(Digest));
+<a href=#294 id=294 data-nosnippet>294</a>	}
+<a href=#295 id=295 data-nosnippet>295</a>
+<a href=#296 id=296 data-nosnippet>296</a>	<span class="kw">let </span>Count = Digests.len();
+<a href=#297 id=297 data-nosnippet>297</a>
+<a href=#298 id=298 data-nosnippet>298</a>	drop(Store_Snapshot);
+<a href=#299 id=299 data-nosnippet>299</a>
+<a href=#300 id=300 data-nosnippet>300</a>	Store::Foundation::Family::Write_Metadata::Fn(
+<a href=#301 id=301 data-nosnippet>301</a>		Path,
+<a href=#302 id=302 data-nosnippet>302</a>		<span class="string">"Metadata/Rest.Fact/StoreTables"</span>,
+<a href=#303 id=303 data-nosnippet>303</a>		<span class="kw-2">&amp;</span>serde_json::Value::Object(Digests),
+<a href=#304 id=304 data-nosnippet>304</a>	)
+<a href=#305 id=305 data-nosnippet>305</a>	.map_err(|Why| <span class="macro">format!</span>(<span class="string">"store digest metadata: {Why}"</span>))<span class="question-mark">?</span>;
+<a href=#306 id=306 data-nosnippet>306</a>
+<a href=#307 id=307 data-nosnippet>307</a>	<span class="prelude-val">Ok</span>(Count)
+<a href=#308 id=308 data-nosnippet>308</a>}
+<a href=#309 id=309 data-nosnippet>309</a>
+<a href=#310 id=310 data-nosnippet>310</a><span class="kw">use </span><span class="kw">crate</span>::CLI::Run::Service::Record;
 </code></pre></div></section></main></body></html>

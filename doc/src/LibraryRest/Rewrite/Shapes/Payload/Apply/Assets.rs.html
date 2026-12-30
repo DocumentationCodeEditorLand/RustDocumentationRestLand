@@ -27,42 +27,31 @@
 <a href=#27 id=27 data-nosnippet>27</a>
 <a href=#28 id=28 data-nosnippet>28</a>		<span class="kw">let </span>Target = Root.join(Asset.File);
 <a href=#29 id=29 data-nosnippet>29</a>
-<a href=#30 id=30 data-nosnippet>30</a>		<span class="kw">if </span>std::fs::read_to_string(<span class="kw-2">&amp;</span>Target).ok().as_deref()
-<a href=#31 id=31 data-nosnippet>31</a>			== <span class="prelude-val">Some</span>(Content.as_str())
-<a href=#32 id=32 data-nosnippet>32</a>		{
-<a href=#33 id=33 data-nosnippet>33</a>			Report.Unchanged += <span class="number">1</span>;
+<a href=#30 id=30 data-nosnippet>30</a>		<span class="kw">match </span>Hosted::File::WriteChanged::Fn(<span class="kw-2">&amp;</span>Target, <span class="kw-2">&amp;</span>Content) {
+<a href=#31 id=31 data-nosnippet>31</a>			<span class="prelude-val">Ok</span>(<span class="bool-val">true</span>) =&gt; Report.Written.push(Target),
+<a href=#32 id=32 data-nosnippet>32</a>
+<a href=#33 id=33 data-nosnippet>33</a>			<span class="prelude-val">Ok</span>(<span class="bool-val">false</span>) =&gt; Report.Unchanged += <span class="number">1</span>,
 <a href=#34 id=34 data-nosnippet>34</a>
-<a href=#35 id=35 data-nosnippet>35</a>			<span class="kw">continue</span>;
-<a href=#36 id=36 data-nosnippet>36</a>		}
-<a href=#37 id=37 data-nosnippet>37</a>
-<a href=#38 id=38 data-nosnippet>38</a>		<span class="kw">if let </span><span class="prelude-val">Some</span>(Parent) = Target.parent() {
-<a href=#39 id=39 data-nosnippet>39</a>			<span class="kw">if let </span><span class="prelude-val">Err</span>(Why) = std::fs::create_dir_all(Parent) {
-<a href=#40 id=40 data-nosnippet>40</a>				<span class="macro">Hosted::BestEffort_Stderr!</span>(
-<a href=#41 id=41 data-nosnippet>41</a>					<span class="string">"asset directory {}: {Why}\n"</span>,
-<a href=#42 id=42 data-nosnippet>42</a>					Parent.display()
-<a href=#43 id=43 data-nosnippet>43</a>				);
-<a href=#44 id=44 data-nosnippet>44</a>			}
-<a href=#45 id=45 data-nosnippet>45</a>		}
-<a href=#46 id=46 data-nosnippet>46</a>
-<a href=#47 id=47 data-nosnippet>47</a>		<span class="kw">if </span>std::fs::write(<span class="kw-2">&amp;</span>Target, Content.as_bytes()).is_ok() {
-<a href=#48 id=48 data-nosnippet>48</a>			Report.Written.push(Target);
-<a href=#49 id=49 data-nosnippet>49</a>		}
-<a href=#50 id=50 data-nosnippet>50</a>	}
-<a href=#51 id=51 data-nosnippet>51</a>
-<a href=#52 id=52 data-nosnippet>52</a>	Report
-<a href=#53 id=53 data-nosnippet>53</a>}
-<a href=#54 id=54 data-nosnippet>54</a>
-<a href=#55 id=55 data-nosnippet>55</a><span class="kw">use </span>std::{
-<a href=#56 id=56 data-nosnippet>56</a>	borrow::Cow,
-<a href=#57 id=57 data-nosnippet>57</a>	path::{Path, PathBuf},
-<a href=#58 id=58 data-nosnippet>58</a>};
-<a href=#59 id=59 data-nosnippet>59</a>
-<a href=#60 id=60 data-nosnippet>60</a><span class="kw">use </span><span class="kw">crate</span>::Rewrite::Shapes::{
-<a href=#61 id=61 data-nosnippet>61</a>	Payload::{
-<a href=#62 id=62 data-nosnippet>62</a>		Contract::Report::Struct <span class="kw">as </span>Report,
-<a href=#63 id=63 data-nosnippet>63</a>		Live::{Asset_Text::Fn <span class="kw">as </span>Asset_Text, Live_Dir::Fn <span class="kw">as </span>Live_Dir},
-<a href=#64 id=64 data-nosnippet>64</a>		Table::Asset_Table::Const <span class="kw">as </span>Asset_Table,
-<a href=#65 id=65 data-nosnippet>65</a>	},
-<a href=#66 id=66 data-nosnippet>66</a>	Program::Contract::Effect::Enum <span class="kw">as </span>Effect,
-<a href=#67 id=67 data-nosnippet>67</a>};
+<a href=#35 id=35 data-nosnippet>35</a>			<span class="prelude-val">Err</span>(Cause) =&gt; {
+<a href=#36 id=36 data-nosnippet>36</a>				Report.Refused.push(Refusal { Path:Target, Reason:Cause })
+<a href=#37 id=37 data-nosnippet>37</a>			},
+<a href=#38 id=38 data-nosnippet>38</a>		}
+<a href=#39 id=39 data-nosnippet>39</a>	}
+<a href=#40 id=40 data-nosnippet>40</a>
+<a href=#41 id=41 data-nosnippet>41</a>	Report
+<a href=#42 id=42 data-nosnippet>42</a>}
+<a href=#43 id=43 data-nosnippet>43</a>
+<a href=#44 id=44 data-nosnippet>44</a><span class="kw">use </span>std::{
+<a href=#45 id=45 data-nosnippet>45</a>	borrow::Cow,
+<a href=#46 id=46 data-nosnippet>46</a>	path::{Path, PathBuf},
+<a href=#47 id=47 data-nosnippet>47</a>};
+<a href=#48 id=48 data-nosnippet>48</a>
+<a href=#49 id=49 data-nosnippet>49</a><span class="kw">use </span><span class="kw">crate</span>::Rewrite::Shapes::{
+<a href=#50 id=50 data-nosnippet>50</a>	Payload::{
+<a href=#51 id=51 data-nosnippet>51</a>		Contract::{Refusal::Struct <span class="kw">as </span>Refusal, Report::Struct <span class="kw">as </span>Report},
+<a href=#52 id=52 data-nosnippet>52</a>		Live::{Asset_Text::Fn <span class="kw">as </span>Asset_Text, Live_Dir::Fn <span class="kw">as </span>Live_Dir},
+<a href=#53 id=53 data-nosnippet>53</a>		Table::Asset_Table::Const <span class="kw">as </span>Asset_Table,
+<a href=#54 id=54 data-nosnippet>54</a>	},
+<a href=#55 id=55 data-nosnippet>55</a>	Program::Contract::Effect::Enum <span class="kw">as </span>Effect,
+<a href=#56 id=56 data-nosnippet>56</a>};
 </code></pre></div></section></main></body></html>
