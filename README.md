@@ -1,4 +1,4 @@
-# [Rest][Rest] ⛱️ - Rust documentation
+# [`Rest`][Rest] ⛱️ - Rust documentation
 
 The generated `rustdoc` tree for the [`Rest`][Rest] ⛱️ Element of
 [Land][Land] 🏞️, published as its API reference.
